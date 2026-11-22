@@ -1,0 +1,12 @@
+{
+  "name": "briar-workspace",
+  "private": true,
+  "workspaces": ["packages/*", "site"],
+  "scripts": {
+    "dev": "bun run --cwd site dev",
+    "build": "bun run --cwd site build",
+    "typecheck": "bun run --cwd packages/briar typecheck && bun run --cwd site typecheck",
+    "lint": "bun run --cwd packages/briar stability && bun run --cwd packages/briar contrast",
+    "check": "bun run typecheck && bun run lint && bun run build"
+  }
+}

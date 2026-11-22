@@ -1,0 +1,10 @@
+/*
+ * Briar. Everything lives in one cascade layer, so any rule you write outside a layer
+ * wins without a specificity fight.
+ */
+@layer briar.tokens, briar.base, briar.components;
+
+@import './tokens.css';
+@import './postures.css';
+@import './components.css';
+@import './components-2.css';

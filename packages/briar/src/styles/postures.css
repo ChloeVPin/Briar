@@ -1,0 +1,278 @@
+/*
+ * Postures.
+ *
+ * Every visible part is raised, recessed, floating or flush. These four classes are
+ * the whole grammar; component files only say which part takes which posture and add
+ * geometry. You can put them on your own elements too.
+ *
+ * Stability rules that hold for everything in this file:
+ *  - Borders exist at rest (transparent if need be) so no state adds one.
+ *  - The focus ring is an outline. Outlines never take part in layout. It has no
+ *    width until the part is focused: a transparent outline is painted in forced
+ *    colours, and would ring every control on the page.
+ *  - No state changes font weight, padding, size, or anything that reflows.
+ *  - Only `translate` and `opacity` are ever transitioned on a control.
+ */
+@layer briar.base {
+  /* ── The band ────────────────────────────────────────────────────────── */
+
+  .briar-control {
+    box-sizing: border-box;
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--briar-gap);
+    height: var(--briar-h);
+    min-width: var(--briar-h);
+    margin: 0;
+    padding: 0 calc(var(--briar-inset) - 1px);
+    border: 1px solid transparent;
+    border-radius: var(--briar-radius-control);
+    font: inherit;
+    font-size: var(--briar-font);
+    line-height: var(--briar-leading);
+    letter-spacing: inherit;
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--briar-ink);
+    cursor: var(--briar-cursor);
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    outline: 0 solid var(--briar-focus);
+    outline-offset: var(--briar-focus-offset);
+  }
+
+  /* Two bands: the ring, and a gap inside it in the colour of the surface. The ring is
+     a real outline, so it follows the radius, survives forced colours and never
+     touches layout. */
+  .briar-control:focus-visible {
+    --_ring: 0 0 0 var(--briar-focus-offset) var(--briar-focus-gap);
+    outline-width: var(--briar-focus-width);
+  }
+
+  .briar-control:where(:not(.briar-raised, .briar-recessed)):focus-visible {
+    box-shadow: var(--_ring);
+  }
+
+  /* An icon-only control is a square. */
+  .briar-control:where([data-icon-only]) {
+    width: var(--briar-h);
+    padding: 0;
+  }
+
+  /* An icon-only control still has a text baseline, so it lines up in baseline rows. */
+  .briar-control:where([data-icon-only])::before {
+    content: '\200b';
+    inline-size: 0;
+    margin-inline-end: calc(var(--briar-gap) * -1);
+  }
+
+  /* The hit area is at least 24px square for a fine pointer and 44px for a coarse
+     one, centred on the control. Nothing drawn changes and nothing moves. */
+  .briar-control::after,
+  .briar-hit::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: var(--briar-hit);
+    min-block-size: var(--briar-hit);
+    translate: -50% -50%;
+  }
+
+  /* ── Raised: press me ────────────────────────────────────────────────── */
+
+  .briar-raised {
+    --_face: var(--briar-raised);
+    --_edge: var(--briar-edge);
+    --_edge-low: color-mix(in srgb, var(--_edge), black calc(var(--briar-relief) * 22%));
+    --_sheen: 0;
+    --_shade: 0.11;
+    --_highlight: 0.4;
+
+    color: var(--_ink, var(--briar-ink));
+    background-color: var(--_face);
+    background-image: linear-gradient(
+      to bottom,
+      rgb(255 255 255 / calc(var(--briar-relief) * var(--_sheen))),
+      rgb(0 0 0 / calc(var(--briar-relief) * var(--_shade)))
+    );
+    background-origin: border-box;
+    border-color: var(--_edge) var(--_edge) var(--_edge-low);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / calc(var(--briar-relief) * var(--_highlight))),
+      var(--briar-shadow-contact),
+      var(--_ring, 0 0 0 0 transparent);
+    transition: translate var(--briar-dur-recover) var(--briar-ease-out);
+  }
+
+  /* A filled raised part: primary and danger actions, checked boxes. */
+  .briar-raised:where([data-variant='primary'], [data-variant='danger']),
+  .briar-fill {
+    --_fill: var(--briar-accent);
+    --_face: var(--_fill);
+    --_edge: color-mix(in srgb, var(--_fill), black calc(var(--briar-relief) * 35%));
+    --_edge-low: color-mix(in srgb, var(--_fill), black calc(var(--briar-relief) * 50%));
+    --_ink: var(--briar-on-accent);
+    --_sheen: 0.22;
+    --_shade: 0.12;
+    --_highlight: 0.35;
+  }
+
+  .briar-raised:where([data-variant='danger']) {
+    --_fill: var(--briar-danger);
+    --_ink: var(--briar-on-danger);
+  }
+
+  /* A quiet raised part: no face until it is hovered or pressed. For toolbars, and for
+     the titles in a menubar, which are quiet without being asked. */
+  .briar-raised:where([data-variant='ghost'], .briar-menubar > :not([data-variant])) {
+    --_face: transparent;
+    --_edge: transparent;
+    --_edge-low: transparent;
+    background-image: none;
+    box-shadow: var(--_ring, 0 0 0 0 transparent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .briar-raised:where(:hover):where(:not(:disabled, [data-disabled])) {
+      --_edge: var(--briar-edge-strong);
+    }
+
+    .briar-raised:where([data-variant='primary'], [data-variant='danger']):where(:hover):where(
+        :not(:disabled, [data-disabled])
+      ) {
+      --_edge: color-mix(in srgb, var(--_fill), black calc(12% + var(--briar-relief) * 35%));
+    }
+
+    .briar-raised:where([data-variant='ghost'], .briar-menubar > :not([data-variant])):where(:hover):where(:not(:disabled, [data-disabled])) {
+      --_face: color-mix(in srgb, var(--briar-ink) 7%, transparent);
+      --_edge: transparent;
+    }
+  }
+
+  /* Pressed, and the two states that are "pressed, kept": a toggle that is on, and a
+     trigger whose popup is open. Down is instant. Only the way back up is eased. */
+  .briar-raised:where(:active, [data-pressed], [data-popup-open]):where(:not(:disabled, [data-disabled])) {
+    --_edge: var(--briar-edge-strong);
+    --_edge-low: var(--briar-edge-strong);
+    background-image: linear-gradient(var(--briar-press), var(--briar-press));
+    border-color: color-mix(in srgb, var(--_edge), black calc(var(--briar-relief) * 22%)) var(--_edge) var(--_edge);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / calc(0.03 + var(--briar-relief) * 0.3)),
+      var(--_ring, 0 0 0 0 transparent);
+    translate: 0 1px;
+    transition-duration: 0s;
+  }
+
+  .briar-raised:where([data-variant='primary'], [data-variant='danger']):where(
+      :active,
+      [data-pressed],
+      [data-popup-open]
+    ):where(:not(:disabled, [data-disabled])) {
+    --_edge: color-mix(in srgb, var(--_fill), black 28%);
+    background-color: color-mix(in srgb, var(--_fill), black 12%);
+    background-image: none;
+  }
+
+  .briar-raised:where([data-variant='ghost'], .briar-menubar > :not([data-variant])):where(:active, [data-pressed], [data-popup-open]):where(
+      :not(:disabled, [data-disabled])
+    ) {
+    background-color: color-mix(in srgb, var(--briar-ink) 11%, transparent);
+    background-image: none;
+    border-color: transparent;
+    box-shadow: var(--_ring, 0 0 0 0 transparent);
+  }
+
+  /* Disabled lies flush: no face, no shadow, the colour of whatever is behind it. */
+  .briar-raised:where(:disabled, [data-disabled]) {
+    color: var(--briar-ink-3);
+    background: none;
+    border-color: var(--briar-edge);
+    box-shadow: none;
+  }
+
+  .briar-raised:where([data-variant='ghost'], .briar-menubar > :not([data-variant])):where(:disabled, [data-disabled]) {
+    border-color: transparent;
+  }
+
+  /* ── Recessed: fill me ───────────────────────────────────────────────── */
+
+  .briar-recessed {
+    --_edge: var(--briar-well-edge);
+
+    color: var(--briar-ink);
+    background-color: var(--briar-well);
+    /* The lip is the darkest line of a well. In the dark scheme darker is closer to the
+       surface around it, and the edge is what identifies a field, so there the lip keeps
+       the edge's own colour and the shadow inside does the work. */
+    border-color: color-mix(in srgb, var(--_edge), light-dark(black, var(--_edge)) calc(var(--briar-relief) * 25%))
+      var(--_edge) var(--_edge);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / calc(var(--briar-relief) * 0.25)),
+      var(--_ring, 0 0 0 0 transparent);
+  }
+
+  .briar-recessed:where([data-invalid], [aria-invalid='true']) {
+    --_edge: var(--briar-danger-ink);
+  }
+
+  .briar-recessed:where(:disabled, [data-disabled]) {
+    color: var(--briar-ink-3);
+    background: none;
+    border-color: var(--briar-edge);
+    box-shadow: none;
+  }
+
+  /* ── Floating: I am temporary ────────────────────────────────────────── */
+
+  .briar-floating {
+    /* The gap inside a focus ring is the surface the control sits on. */
+    --briar-focus-gap: var(--briar-float);
+
+    box-sizing: border-box;
+    color: var(--briar-ink);
+    /* The surface runs under its hairline. An edge laid over whatever is behind the
+       popup would show it through: a select's trigger as a dark tick, or nothing at
+       all over a dimmed page. */
+    background-color: var(--briar-float);
+    border: 1px solid var(--briar-float-edge);
+    box-shadow: var(--briar-shadow-popup);
+    font-size: var(--briar-font);
+    line-height: var(--briar-leading);
+    outline: 0;
+  }
+
+  /* ── Forced colours: the system paints borders; give it borders to paint ── */
+
+  @media (forced-colors: active) {
+    .briar-raised,
+    .briar-recessed,
+    .briar-floating {
+      background-image: none;
+      border-color: ButtonBorder;
+    }
+
+    .briar-raised:where(:disabled, [data-disabled]),
+    .briar-recessed:where(:disabled, [data-disabled]) {
+      color: GrayText;
+      border-color: GrayText;
+    }
+
+    /* On, open, checked, and the one default action: the system's own selection. */
+    .briar-raised:where([data-pressed], [data-popup-open], [data-variant='primary']):where(
+        :not(:disabled, [data-disabled])
+      ),
+    .briar-fill {
+      background-color: Highlight;
+      color: HighlightText;
+      box-shadow: none;
+      forced-color-adjust: none;
+    }
+  }
+}

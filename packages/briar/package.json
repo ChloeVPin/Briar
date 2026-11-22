@@ -1,0 +1,35 @@
+{
+  "name": "@briar-ui/react",
+  "homepage": "https://briar.vercel.app",
+  "version": "0.0.0",
+  "description": "Base UI, lightly finished. The same components, parts and props, with a visual layer built to last.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/index.css",
+    "./icons": "./src/icons/index.tsx",
+    "./*": "./src/*/index.ts"
+  },
+  "scripts": {
+    "generate": "bun run scripts/generate.ts",
+    "stability": "bun run scripts/stability.ts",
+    "contrast": "bun run scripts/contrast.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19",
+    "react-dom": "^18 || ^19"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "react": "^19",
+    "react-dom": "^19",
+    "typescript": "^7"
+  }
+}

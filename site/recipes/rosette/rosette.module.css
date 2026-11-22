@@ -1,0 +1,100 @@
+.press {
+  /* The gap inside a focus ring is the colour of the surface the control sits on. */
+  --briar-focus-gap: var(--briar-raised);
+  position: relative;
+  min-width: 0;
+  background: var(--briar-raised);
+  border: 1px solid var(--briar-edge);
+  border-radius: 13px;
+  container-type: inline-size;
+}
+.titlebar,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+}
+.titlebar {
+  justify-content: space-between;
+}
+.press .titlebar h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.titlebar span,
+.status {
+  font:
+    0.68rem/1.4 ui-monospace,
+    monospace;
+  color: var(--briar-ink-2);
+}
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+}
+.stage svg {
+  display: block;
+  position: relative;
+  width: min(100%, 15.8rem);
+  height: auto;
+}
+.stage svg rect {
+  fill-opacity: 0;
+}
+.tools {
+  align-items: end;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  padding-block: 1.1rem;
+  font-size: 0.8125rem;
+}
+.tools :global(.briar-slider) {
+  min-width: 5rem;
+  width: auto;
+  flex: 1;
+  align-items: center;
+}
+.paper {
+  display: grid;
+  gap: 0.25rem;
+}
+.export {
+  white-space: nowrap;
+}
+.status {
+  position: absolute;
+  bottom: 0.06rem;
+  right: 1.25rem;
+  margin: 0;
+}
+@container (max-width: 26rem) {
+  .tools {
+    padding-inline: 1.15rem;
+  }
+  .tools {
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+  }
+  .tools :global(.briar-slider) {
+    flex-basis: 42%;
+  }
+  .paper {
+    flex: 1;
+  }
+  .export {
+    margin-block-start: 0.35rem;
+  }
+  .status {
+    bottom: 1.4rem;
+    right: 0.8rem;
+  }
+  .stage svg {
+    width: min(100%, 15.8rem);
+  }
+}

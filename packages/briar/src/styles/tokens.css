@@ -1,0 +1,224 @@
+/*
+ * Briar tokens.
+ *
+ * The first block is the public surface: a handful of knobs. Everything below it is
+ * derived, and can still be overridden one token at a time.
+ *
+ * Colour follows the standard `color-scheme` property through `light-dark()`. To force
+ * a scheme on any subtree, set `color-scheme: dark` (or `light`) on it. No class and no
+ * data attribute is needed.
+ */
+@layer briar.tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* ── Knobs ─────────────────────────────────────────────────────────── */
+
+    /* How much shading reinforces each posture. 0 is flat and complete; 1 is 2010
+       strength. Borders and fills never depend on it. */
+    --briar-relief: 0.2;
+
+    /* Corner radius of a control. Every other radius is derived from it. */
+    --briar-radius: 6px;
+
+    /* 1: a container's radius follows what it holds (inner + gap), so corners nest.
+       0: one radius everywhere. */
+    --briar-concentric: 1;
+
+    /* Selection, checked state, primary action, focus ring. */
+    --briar-accent: #156cdd;
+    --briar-on-accent: #ffffff;
+
+    /* 1: entrances and recoveries animate. 0: nothing does. */
+    --briar-motion: 1;
+
+    /* 0 (default): highlights and indicators jump, as on the platform.
+       1: they travel to where the pointer or selection went. */
+    --briar-internal-motion: 0;
+
+    /* Platform-faithful. Set to `pointer` if your product prefers the web habit. */
+    --briar-cursor: default;
+
+    /* ── Neutrals ──────────────────────────────────────────────────────── */
+
+    --briar-page: light-dark(#f3f3f3, #161616);
+    --briar-raised: light-dark(#ffffff, #2e2e2e);
+    --briar-well: light-dark(#ffffff, #0d0d0d);
+    --briar-float: light-dark(#ffffff, #242424);
+
+    --briar-edge: light-dark(#cacaca, #454545);
+    --briar-edge-strong: light-dark(#b5b5b5, #5a5a5a);
+    --briar-well-edge: light-dark(#868686, #707070);
+    --briar-float-edge: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.14));
+    --briar-rule: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+    /* Laid over a raised face while it is down. A dark face starts close to the page, so
+       it goes further before the change can be seen. */
+    --briar-press: light-dark(rgb(0 0 0 / 0.07), rgb(0 0 0 / 0.4));
+
+    --briar-ink: light-dark(#161616, #eeeeee);
+    --briar-ink-2: light-dark(#555555, #a4a4a4);
+    --briar-ink-3: light-dark(#6f6f6f, #8c8c8c);
+
+    --briar-accent-ink: light-dark(#0267c7, #539af2);
+    --briar-danger: #c9342b;
+    --briar-danger-ink: light-dark(#c9342b, #f0776d);
+    --briar-on-danger: #ffffff;
+
+    --briar-scrim: light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.5));
+
+    /* ── The band ──────────────────────────────────────────────────────── */
+
+    --briar-h: 1.75rem; /* 28px */
+    --briar-font: 0.8125rem; /* 13px */
+    --briar-leading: 1rem; /* 16px line box for single-line labels */
+    --briar-inset: 0.75rem; /* 12px: where text starts inside any control */
+    --briar-gap: 0.25rem; /* 4px between an icon and its label (8px in the large band) */
+    --briar-icon: 1rem; /* 16px */
+
+    --briar-item-h: 1.5rem; /* 24px rows inside popups */
+    --briar-popup-pad: 0.25rem; /* 4px */
+    /* A control's radius as a share of --briar-radius. Sizes change it; see below. */
+    --briar-radius-scale: 1;
+
+    /* ── Light ─────────────────────────────────────────────────────────── */
+
+    --briar-shadow-tooltip: 0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.3)),
+      0 4px 10px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.36));
+    --briar-shadow-popup: 0 2px 4px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.3)),
+      0 8px 20px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.45));
+    --briar-shadow-dialog: 0 4px 8px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.36)),
+      0 16px 40px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.6));
+
+    /* ── Motion ────────────────────────────────────────────────────────── */
+
+    --briar-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --briar-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+    /* 1: surfaces may travel. Reduced motion sets it to 0 and keeps the fades. */
+    --briar-travel: 1;
+
+    /* ── Focus ─────────────────────────────────────────────────────────── */
+
+    --briar-focus: var(--briar-accent);
+    --briar-focus-width: 2px;
+    --briar-focus-offset: 2px;
+    /* The band between a control and its ring. With the ring it makes two tones, so
+       focus shows on any background. */
+    --briar-focus-gap: var(--briar-page);
+
+    /* Smallest area that responds to a press. */
+    --briar-hit: 1.5rem;
+  }
+
+  /*
+   * Derived values. Each is worked out from the knobs above.
+   *
+   * A custom property is computed where it is declared, so these are declared on the
+   * root and again on every Briar part. That is what lets a knob be set on any
+   * element and reach everything inside it: `--briar-relief: 0` on a sidebar flattens
+   * the sidebar, `--briar-radius: 0px` on a toolbar squares the toolbar. A popup is
+   * portaled out of the page; set the knob on its Positioner.
+   *
+   * To pin one of these yourself, set it on the part (`.briar-popup`), not on the root.
+   */
+  :root,
+  [class*='briar-'] {
+    /* Text in a popup row starts at the same inset as text in a control. */
+    --briar-item-pad: calc(var(--briar-inset) - var(--briar-popup-pad) - 1px);
+
+    /* ── Shape ─────────────────────────────────────────────────────────── */
+
+    /* A smaller part takes a proportionally smaller radius: 5 / 6 / 7px at 24 / 28 / 32. */
+    --briar-radius-sm: round(nearest, calc(var(--briar-radius) * 6 / 7), 1px);
+    --briar-radius-lg: round(nearest, calc(var(--briar-radius) * 8 / 7), 1px);
+    --briar-radius-control: round(nearest, calc(var(--briar-radius) * var(--briar-radius-scale)), 1px);
+    --briar-radius-item: var(--briar-radius-sm); /* 24px rows */
+    --briar-radius-mark: round(nearest, calc(var(--briar-radius) * 4 / 7), 1px); /* 16px boxes */
+
+    /* Concentric: an outer radius is the inner one plus the gap between them (padding
+       and border). The second term keeps a square theme square. */
+    --briar-radius-popup: min(
+      calc(var(--briar-radius-item) + (var(--briar-popup-pad) + 1px) * var(--briar-concentric)),
+      calc(var(--briar-radius-item) * 3)
+    );
+    --briar-radius-dialog: min(
+      calc(var(--briar-radius) + 4px * var(--briar-concentric)),
+      calc(var(--briar-radius) * 3)
+    );
+
+    /* ── Light ─────────────────────────────────────────────────────────── */
+
+    --briar-shadow-contact: 0 1px 1px rgb(0 0 0 / calc(var(--briar-relief) * 0.3));
+
+    /* ── Motion ────────────────────────────────────────────────────────── */
+
+    --briar-dur-recover: calc(120ms * var(--briar-motion));
+    --briar-dur-state: calc(160ms * var(--briar-motion));
+    --briar-dur-popup-in: calc(150ms * var(--briar-motion));
+    --briar-dur-popup-out: calc(100ms * var(--briar-motion));
+    --briar-dur-dialog-in: calc(200ms * var(--briar-motion));
+    --briar-dur-dialog-out: calc(140ms * var(--briar-motion));
+    /* Internal motion. A highlight that follows the pointer, and an indicator that
+       follows the selection. Both are 0ms unless --briar-internal-motion is 1. */
+    --briar-dur-follow: calc(120ms * var(--briar-motion) * var(--briar-internal-motion) * var(--briar-travel));
+    --briar-dur-internal: calc(150ms * var(--briar-motion) * var(--briar-internal-motion) * var(--briar-travel));
+  }
+
+  /* Touch: targets reach 44px. Standalone controls keep their drawn size and grow an
+     invisible hit area; rows in a list have no gap to grow into, so the rows grow. */
+  @media (pointer: coarse) {
+    :root {
+      --briar-hit: 2.75rem;
+      --briar-item-h: 2.75rem;
+    }
+  }
+
+  /* Sizes move the band, the type and the inset together. */
+  [data-size='sm'] {
+    --briar-h: 1.5rem;
+    --briar-font: 0.75rem;
+    --briar-inset: 0.5625rem;
+    /* The glyphs are drawn for 16px and are used at 16px in every band: 4px from the
+       edge of a 24px square. Scaled to 14px their strokes fall between pixels. */
+    --briar-icon: 1rem;
+    --briar-radius-scale: calc(6 / 7);
+  }
+
+  [data-size='lg'] {
+    --briar-h: 2rem;
+    --briar-font: 0.875rem;
+    --briar-leading: 1.25rem;
+    --briar-inset: 0.875rem;
+    --briar-gap: 0.5rem;
+    --briar-icon: 1rem;
+    --briar-radius-scale: calc(8 / 7);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --briar-travel: 0;
+    }
+  }
+
+  /* More contrast, when the reader has asked the system for it. Every edge reaches 3:1,
+     a button's included; a field's edge reaches 4.5:1; the two quieter inks reach 7:1.
+     Nothing else changes, so nothing moves. */
+  @media (prefers-contrast: more) {
+    :root {
+      --briar-edge: light-dark(#868686, #707070);
+      --briar-edge-strong: light-dark(#6f6f6f, #8c8c8c);
+      --briar-well-edge: light-dark(#666666, #909090);
+      --briar-float-edge: light-dark(rgb(0 0 0 / 0.4), rgb(255 255 255 / 0.4));
+      --briar-rule: light-dark(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.25));
+      --briar-ink-2: light-dark(#3b3b3b, #c8c8c8);
+      --briar-ink-3: light-dark(#525252, #afafaf);
+    }
+  }
+
+  /* Forced colours: the ring is the system's own highlight. */
+  @media (forced-colors: active) {
+    :root {
+      --briar-focus: Highlight;
+    }
+  }
+}

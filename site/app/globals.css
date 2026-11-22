@@ -1,0 +1,1776 @@
+/*
+ * The site's own styles. Everything interactive on these pages is a Briar component;
+ * this file sets type, the grid and the page furniture around them.
+ *
+ * Type sits on a 4px grid: every size has a line height in whole pixels, so text
+ * blocks end on whole pixels and the hairlines under them stay sharp.
+ */
+
+@font-face {
+  font-family: 'Allo';
+  src: url('/fonts/allo/AlloVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Allo';
+  src: url('/fonts/allo/Allo-Oblique.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --site-font: 'Allo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --site-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --site-gutter: 1rem;
+  --site-max: 76rem;
+  --site-header: 3.5rem;
+  /* Paper for code. Everything else stands on Briar's own page colour, because that is
+     the surface its raised and recessed parts were drawn against. */
+  --site-code: light-dark(#ffffff, #1c1c1c);
+  /* The tint behind a hovered or current row. */
+  --site-tint: color-mix(in srgb, var(--briar-ink) 6%, transparent);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --site-gutter: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --site-gutter: 2rem;
+  }
+}
+
+html {
+  background-color: var(--briar-page);
+  color: var(--briar-ink);
+  font-family: var(--site-font);
+  font-size: 100%;
+  font-weight: 420;
+  font-synthesis: none;
+  font-variation-settings: 'ROND' 0;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  /* An anchored heading stops below the sticky header. */
+  scroll-padding-block-start: calc(var(--site-header) + 1.5rem);
+  scrollbar-color: var(--briar-edge-strong) transparent;
+}
+
+body {
+  margin: 0;
+  position: relative;
+  min-block-size: 100dvh;
+}
+
+.root {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+
+::selection {
+  color: var(--briar-on-accent);
+  background-color: var(--briar-accent);
+}
+
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--site-mono);
+  font-variant-ligatures: none;
+}
+
+/* Only bare links. A Briar control rendered as a link keeps Briar's own colours. The
+   ring has no width until the link is focused, as on the controls. */
+a:where(:not([class*='briar-'])) {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 2px;
+  outline: 0 solid var(--briar-focus);
+  outline-offset: 2px;
+}
+
+a:where(:not([class*='briar-'])):focus-visible {
+  outline-width: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:where(:not([class*='briar-'])):hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.wrap {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--site-max);
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+main:focus {
+  outline: 0;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 20;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--briar-edge);
+  border-radius: var(--briar-radius);
+  background-color: var(--briar-raised);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-decoration: none;
+  translate: 0 -200%;
+}
+
+.skip-link:focus {
+  translate: 0;
+}
+
+/* ── Header ────────────────────────────────────────────────────────────── */
+
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  background-color: var(--briar-page);
+  box-shadow: 0 1px 0 var(--briar-rule);
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  block-size: var(--site-header);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.wordmark svg {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  block-size: 2rem;
+  color: var(--briar-ink-2);
+  text-decoration: none;
+}
+
+.nav a[aria-current='page'] {
+  color: var(--briar-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover {
+    color: var(--briar-ink);
+  }
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+
+.finder-trigger {
+  margin-inline-end: 0.25rem;
+  color: var(--briar-ink-2);
+}
+
+/* The shortcut is only known in the browser. Its cell fits either spelling, so the
+   button is the same width before and after it is filled in. */
+.finder-trigger kbd {
+  min-inline-size: 2.25rem;
+  margin-inline-start: 0.375rem;
+  font-family: var(--site-font);
+  font-size: 0.75rem;
+  color: var(--briar-ink-3);
+  text-align: end;
+}
+
+/* The menu holds every page. It is offered wherever the docs rail is not. */
+.menu-trigger {
+  margin-inline-start: 0.25rem;
+}
+
+@media (min-width: 64rem) {
+  .menu-trigger {
+    display: none;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .header-row {
+    gap: 1rem;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  /* A square with the glass alone. The label stays for assistive technology. */
+  .finder-trigger {
+    inline-size: var(--briar-h);
+    margin-inline-end: 0;
+    padding: 0;
+    color: var(--briar-ink);
+  }
+
+  .finder-trigger :is(span, kbd) {
+    display: none;
+  }
+}
+
+/* ── Theme toggle ──────────────────────────────────────────────────────── */
+
+.theme-glyphs {
+  display: grid;
+}
+
+.theme-glyphs > * {
+  grid-area: 1 / 1;
+}
+
+.theme-sun {
+  color: light-dark(transparent, currentColor);
+}
+
+.theme-moon {
+  color: light-dark(currentColor, transparent);
+}
+
+/* ── Site menu and finder: two dialogs that list places ────────────────── */
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.site-menu.briar-dialog-popup {
+  gap: 0.75rem;
+  inline-size: 22rem;
+  padding-block-end: 0;
+}
+
+.site-menu .doc-links {
+  margin-inline: -0.5rem;
+  padding-block-end: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.finder.briar-dialog-popup {
+  gap: 0.75rem;
+  inline-size: 32rem;
+  padding-block-end: 0.75rem;
+}
+
+.finder .briar-input {
+  inline-size: 100%;
+}
+
+.finder-results {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  max-block-size: min(24rem, 50dvh);
+  margin-inline: -0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.finder-results h3 {
+  padding: 0.5rem 0.5rem 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 420;
+  color: var(--briar-ink-2);
+}
+
+.finder-results a {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--briar-radius);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-decoration: none;
+  outline-offset: -2px;
+}
+
+.finder-results a > span {
+  overflow: hidden;
+  color: var(--briar-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finder-results a[data-marked],
+.finder-results a:focus-visible {
+  background-color: var(--site-tint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .finder-results a:hover {
+    background-color: var(--site-tint);
+  }
+}
+
+.finder-status {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--briar-ink-2);
+}
+
+@media (max-width: 30rem) {
+  .finder-results a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .finder-results a {
+    padding-block: 0.625rem;
+  }
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────── */
+
+.footer {
+  margin-block-start: auto;
+  box-shadow: inset 0 1px 0 var(--briar-rule);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+}
+
+/* What the site is, then the same lists the docs rail holds, for whoever reads to the end. */
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+  padding-block: 2.5rem 2rem;
+}
+
+.footer-about {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  max-inline-size: 22rem;
+}
+
+.footer-about .wordmark {
+  justify-self: start;
+  color: var(--briar-ink);
+}
+
+.footer-about p {
+  text-wrap: pretty;
+}
+
+.footer h2 {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 420;
+  color: var(--briar-ink-2);
+}
+
+.footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.75rem;
+  color: var(--briar-ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer nav a:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (pointer: coarse) {
+  .footer nav a {
+    min-block-size: 2.75rem;
+  }
+}
+
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  justify-content: space-between;
+  padding-block: 1rem 2.5rem;
+  border-block-start: 1px solid var(--briar-rule);
+}
+
+@media (min-width: 48rem) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
+  }
+
+  .footer-about {
+    grid-column: auto;
+  }
+}
+
+/* ── A page that is not there, or did not load ─────────────────────────── */
+
+.lost {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 1rem;
+  min-block-size: 60dvh;
+  padding-block: 4rem;
+}
+
+.lost > svg {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  color: var(--briar-ink-3);
+}
+
+.lost h1 {
+  font-size: 2rem;
+  line-height: 2.25rem;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lost p {
+  max-inline-size: 32rem;
+  color: var(--briar-ink-2);
+  text-wrap: pretty;
+}
+
+.lost-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+/* ── Home ──────────────────────────────────────────────────────────────── */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  padding-block: 2.5rem 5rem;
+}
+
+.intro {
+  display: grid;
+  gap: 0.75rem;
+  padding-block-end: 1.5rem;
+}
+
+.intro h1 {
+  font-size: 2rem;
+  line-height: 2.25rem;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+
+.intro p {
+  max-inline-size: 34rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  color: var(--briar-ink-2);
+  text-wrap: pretty;
+}
+
+@media (min-width: 64rem) {
+  .home {
+    padding-block-start: 3rem;
+  }
+
+  .intro h1 {
+    font-size: 2.75rem;
+    line-height: 3rem;
+  }
+}
+
+/* Wide enough for the heading to stay on one line beside its paragraph. */
+@media (min-width: 72rem) {
+  /* The paragraph's last line sits on the heading's baseline. */
+  .intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+    gap: 3rem;
+    align-items: last baseline;
+    padding-block-end: 2rem;
+  }
+}
+
+/* The sections under the studio share one rhythm: a rule, a label column, content. */
+.band {
+  display: grid;
+  gap: 1rem 3rem;
+  margin-block-start: 3rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--briar-rule);
+}
+
+.band-head {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.band h2 {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 580;
+  letter-spacing: -0.01em;
+}
+
+.band-head p {
+  max-inline-size: 30rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+  text-wrap: pretty;
+}
+
+.band-head p + p {
+  margin-block-start: 0.25rem;
+}
+
+.band-head code {
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 64rem) {
+  .band {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+}
+
+/* Source: what the studio imports, and the two commands that start it. */
+.source-pair {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  min-inline-size: 0;
+}
+
+@media (min-width: 48rem) {
+  .source-pair {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+  }
+}
+
+/* Finish: the two knobs, and the rule they write. */
+.finish {
+  display: grid;
+  gap: 1.5rem 3rem;
+  align-items: start;
+}
+
+.finish-knobs {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.finish-knobs .briar-slider {
+  inline-size: 100%;
+}
+
+.finish-rule {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.finish-rule pre {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--briar-rule);
+  border-radius: 8px;
+  background-color: var(--site-code);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  overflow-x: auto;
+}
+
+.finish-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.finish-actions [role='status'] {
+  margin-inline-start: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+}
+
+@media (min-width: 40rem) {
+  .finish {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* The catalog, sorted by what each component says. */
+.postures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+}
+
+.postures h3 {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 580;
+}
+
+.postures p {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+}
+
+.postures ul {
+  margin: 0.5rem -0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.postures a {
+  display: flex;
+  align-items: center;
+  min-block-size: 1.75rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--briar-radius);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-decoration: none;
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .postures a:hover {
+    background-color: var(--site-tint);
+  }
+}
+
+@media (pointer: coarse) {
+  .postures a {
+    min-block-size: 2.75rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .postures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ── Docs ──────────────────────────────────────────────────────────────── */
+
+.docs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem;
+  padding-block: 2rem 5rem;
+}
+
+.doc-nav,
+.toc {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .docs {
+    grid-template-columns: 12rem minmax(0, 44rem);
+    justify-content: space-between;
+    padding-block-start: 2.5rem;
+  }
+
+  .doc-nav {
+    display: block;
+    position: sticky;
+    inset-block-start: calc(var(--site-header) + 2.5rem);
+    align-self: start;
+    max-block-size: calc(100dvh - var(--site-header) - 2.5rem);
+    margin-inline-start: -0.5rem;
+    padding-block-end: 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Where scrollbars are always drawn, the rail's is a hairline, not a second border. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--briar-edge) transparent;
+  }
+}
+
+@media (min-width: 80rem) {
+  .docs {
+    grid-template-columns: 12rem minmax(0, 44rem) 10rem;
+  }
+
+  .toc {
+    position: sticky;
+    inset-block-start: calc(var(--site-header) + 2.5rem);
+    align-self: start;
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .toc strong {
+    margin-block-end: 0.25rem;
+    font-weight: 580;
+  }
+
+  .toc a {
+    color: var(--briar-ink-2);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--briar-ink);
+  }
+}
+
+/* The same list serves the desktop rail and the phone's menu. */
+.doc-links h2 {
+  margin: 0;
+  padding: 0 0.5rem 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 420;
+  color: var(--briar-ink-2);
+}
+
+.doc-links ul {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-links a {
+  display: flex;
+  align-items: center;
+  min-block-size: 1.75rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--briar-radius);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+  text-decoration: none;
+  outline-offset: -2px;
+}
+
+.doc-links a[aria-current='page'] {
+  color: var(--briar-ink);
+  background-color: var(--site-tint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .doc-links a:hover {
+    color: var(--briar-ink);
+  }
+}
+
+@media (pointer: coarse) {
+  .doc-links a {
+    min-block-size: 2.75rem;
+  }
+}
+
+/* ── Article ───────────────────────────────────────────────────────────── */
+
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.article h1 {
+  font-size: 2rem;
+  line-height: 2.25rem;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+}
+
+/* The heading, and beside it the way to the same page as Markdown. On a narrow screen
+   the tools go under the heading instead of squeezing it. */
+.article-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.page-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: -0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+}
+
+.page-tools a {
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .page-tools a:hover {
+    color: var(--briar-ink);
+    text-decoration: underline;
+  }
+}
+
+.article .lede {
+  max-inline-size: 36rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  color: var(--briar-ink-2);
+  text-wrap: pretty;
+}
+
+.article h2 {
+  margin-block-start: 2rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 580;
+  letter-spacing: -0.01em;
+}
+
+.article h3 {
+  margin-block-start: 1rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 580;
+}
+
+.article :is(p, li) {
+  text-wrap: pretty;
+}
+
+/* Prose lists only. A list inside a demo belongs to the component being shown. */
+.article > :is(ul, ol) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline-start: 1.125rem;
+}
+
+.article :where(p, li, td, dd) code {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--briar-ink) 7%, transparent);
+  font-size: 0.875em;
+}
+
+.article table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.article :is(th, td) {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-block-end: 1px solid var(--briar-rule);
+  text-align: start;
+  vertical-align: top;
+}
+
+.article th {
+  font-weight: 420;
+  color: var(--briar-ink-2);
+}
+
+/* A name in a table is not broken at its hyphens. */
+.article td code {
+  white-space: nowrap;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* Previous and next, at the foot of a component. */
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: 2rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--briar-rule);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.pager a {
+  display: grid;
+  gap: 0.125rem;
+  text-decoration: none;
+}
+
+.pager a:last-child {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.pager small {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--briar-ink-2);
+}
+
+/* ── Demo and code ─────────────────────────────────────────────────────── */
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: 1px solid var(--briar-rule);
+  border-radius: 10px;
+}
+
+/* The stage is the page colour: a control is shown on the surface it was drawn for. */
+.demo-stage {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-block-size: 12rem;
+  padding: 2.5rem 1.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+}
+
+.demo-stage > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* A file: a sheet of paper with its name at the top. */
+.source {
+  --briar-focus-gap: var(--site-code);
+  min-inline-size: 0;
+  border: 1px solid var(--briar-rule);
+  border-radius: 10px;
+  background-color: var(--site-code);
+}
+
+/* Under a demo, the sheet is the lower half of the same frame. */
+.demo > .source {
+  border-width: 1px 0 0;
+  border-radius: 0 0 9px 9px;
+}
+
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-block-size: 2.25rem;
+  padding-inline: 1rem 0.375rem;
+  border-block-end: 1px solid var(--briar-rule);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--briar-ink-2);
+}
+
+/* The file's name is code. The buttons beside it are not. A name too long for a
+   narrow screen is cut before the buttons are pushed off it. */
+.code-bar > span:first-child {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-family: var(--site-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 26rem) {
+  .code-count {
+    display: none;
+  }
+}
+
+.code-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.code {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.code pre {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  background: none !important;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  tab-size: 2;
+}
+
+.code .shiki span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+
+/* A block that stands alone in prose is its own sheet of paper. */
+.code-plain {
+  --briar-focus-gap: var(--site-code);
+  border: 1px solid var(--briar-rule);
+  border-radius: 8px;
+  background-color: var(--site-code);
+}
+
+.code-plain pre {
+  padding-inline-end: 3rem;
+}
+
+.code-plain > .copy {
+  position: absolute;
+  inset-block-start: 0.375rem;
+  inset-inline-end: 0.375rem;
+}
+
+/* A long file is cut to a screenful until it is asked for. */
+.code-clip:not([data-open]) pre {
+  max-block-size: 20rem;
+  overflow-y: hidden;
+  /* The last lines thin out, which says there is more without cutting a line in half. */
+  mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent);
+}
+
+.copy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Shown only when a copy fails. It sits before the button and takes no room, so
+   nothing moves when it appears. */
+.copy-note {
+  position: absolute;
+  inset-inline-end: calc(100% + 0.25rem);
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--briar-edge);
+  border-radius: var(--briar-radius);
+  background-color: var(--briar-raised);
+  font-family: var(--site-font);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--briar-ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 24rem) {
+  .demo-stage {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* ── Catalog ───────────────────────────────────────────────────────────── */
+
+.catalog {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.catalog-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.catalog-filter .briar-input {
+  flex: 1 1 14rem;
+  max-inline-size: 22rem;
+}
+
+.catalog-filter [role='status'] {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* One row to a component: the name in one column, what it is in the next. */
+.catalog-list {
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--briar-rule);
+  list-style: none;
+}
+
+.catalog-list a {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) 4.5rem;
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--briar-rule);
+  border-radius: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-decoration: none;
+}
+
+.catalog-list strong {
+  font-weight: 580;
+}
+
+.catalog-list span {
+  color: var(--briar-ink-2);
+}
+
+.catalog-list small {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+  text-align: end;
+}
+
+/* The names keep the article's left edge. The tint reaches past them on both sides,
+   as a shadow, so the hairlines stay the width of the column. */
+@media (hover: hover) and (pointer: fine) {
+  .catalog-list a:hover {
+    background-color: var(--site-tint);
+    box-shadow:
+      -0.5rem 0 0 var(--site-tint),
+      0.5rem 0 0 var(--site-tint);
+  }
+}
+
+.catalog-empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding-block: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+@media (max-width: 36rem) {
+  .catalog-list a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1rem;
+  }
+
+  .catalog-list span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* ── Internal motion guide: the same demo, off and on ──────────────────── */
+
+.pair {
+  border: 1px solid var(--briar-rule);
+  border-radius: 10px;
+}
+
+.pair-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pair-side + .pair-side {
+  border-inline-start: 1px solid var(--briar-rule);
+}
+
+.pair-label {
+  padding: 0.625rem 1rem 0;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--briar-ink-2);
+}
+
+.pair-stage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-block-size: 5rem;
+  padding: 1.25rem 1rem 1.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+}
+
+.pair figcaption {
+  padding: 0.625rem 1rem;
+  border-block-start: 1px solid var(--briar-rule);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+}
+
+.slow-motion {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+  color: var(--briar-ink-2);
+}
+
+@media (max-width: 40rem) {
+  .pair-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pair-side + .pair-side {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--briar-rule);
+  }
+}
+
+/* ── API reference ─────────────────────────────────────────────────────── */
+
+/* The parts of a component, as a row of ways into the reference below. */
+.api-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.75rem;
+  font-family: var(--site-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+}
+
+.api-parts a {
+  color: var(--briar-ink-2);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .api-parts a:hover {
+    color: var(--briar-ink);
+    text-decoration: underline;
+  }
+}
+
+.api-part {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--briar-rule);
+}
+
+.article .api-part h3 {
+  margin: 0;
+  font-weight: 420;
+}
+
+.article .api-part h3 code {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.article .api-part > p {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+}
+
+/* A prop: its name in one column; its type, its default and what it does in the other. */
+.props {
+  display: grid;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.prop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding-block: 0.625rem;
+  border-block-start: 1px solid var(--briar-rule);
+}
+
+.prop :is(dt, dd) {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.prop dt code {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.prop-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.75rem;
+  align-items: baseline;
+  color: var(--briar-ink-2);
+}
+
+/* A type is read as a line of code, not as a word in a sentence, so it has no tint. */
+.article .prop-type > code {
+  min-inline-size: 0;
+  padding: 0;
+  background: none;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.prop-type > span {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.prop-about {
+  text-wrap: pretty;
+}
+
+.article .prop-about code,
+.prop-type span code {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--briar-ink) 7%, transparent);
+  font-size: 0.875em;
+}
+
+@media (min-width: 40rem) {
+  .prop {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+
+  .prop dt {
+    grid-row: 1 / span 2;
+  }
+}
+
+.article .api-table caption {
+  padding-block: 0.5rem 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--briar-ink-2);
+  text-align: start;
+}
+
+/* A type can be as long as a sentence, and wraps like one. */
+.article .api-table td:last-child code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.article .api-table td:first-child {
+  inline-size: 13rem;
+  white-space: nowrap;
+}
+
+/* ── Guides: postures, relief, colour, icons, brand ────────────────────── */
+
+.posture-board {
+  display: grid;
+  border: 1px solid var(--briar-rule);
+  border-radius: 10px;
+}
+
+.posture {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+/* Hairlines between the four, and none round the outside: the frame is the board's. */
+.posture + .posture {
+  border-block-start: 1px solid var(--briar-rule);
+}
+
+@media (min-width: 30rem) {
+  .posture-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .posture:nth-child(2) {
+    border-block-start: 0;
+  }
+
+  .posture:nth-child(even) {
+    border-inline-start: 1px solid var(--briar-rule);
+  }
+}
+
+.posture-stage {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-block-size: 7.5rem;
+  padding: 1.5rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+}
+
+.posture figcaption,
+.relief-scale figcaption {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-block-start: 1px solid var(--briar-rule);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+}
+
+.posture figcaption strong {
+  font-weight: 580;
+  color: var(--briar-ink);
+}
+
+/* A menu held open as a drawing. The edge, the shadow and the rows are the library's. */
+.posture-float {
+  min-inline-size: 8rem;
+  padding: var(--briar-popup-pad);
+  border-radius: var(--briar-radius-popup);
+}
+
+.relief-scale {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--briar-rule);
+  border-radius: 10px;
+}
+
+.relief-scale figure {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.relief-scale figure:nth-child(even) {
+  border-inline-start: 1px solid var(--briar-rule);
+}
+
+.relief-scale figure:nth-child(n + 3) {
+  border-block-start: 1px solid var(--briar-rule);
+}
+
+.relief-stage {
+  flex: 1;
+  display: grid;
+  gap: 0.625rem;
+  align-content: start;
+  justify-items: start;
+  padding: 1.25rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+}
+
+.relief-stage > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.relief-stage > :is(.briar-button, .briar-input, .briar-slider) {
+  inline-size: 100%;
+}
+
+.relief-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (min-width: 48rem) {
+  .relief-scale {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .relief-scale figure:nth-child(n) {
+    border-block-start: 0;
+    border-inline-start: 0;
+  }
+
+  .relief-scale figure + figure {
+    border-inline-start: 1px solid var(--briar-rule);
+  }
+}
+
+/* A colour, drawn in the colour it names. The hairline keeps a chip the colour of the
+   page from disappearing into it. */
+.chip {
+  display: inline-block;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  margin-inline-end: 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 3px;
+  vertical-align: -0.125rem;
+}
+
+.article .swatches td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.article .swatches td:last-child {
+  white-space: normal;
+  min-inline-size: 12rem;
+}
+
+/* It is a list in the article, and the article's rule for prose lists would stack it. */
+.article > .icon-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--briar-rule);
+  list-style: none;
+}
+
+.icon-gallery li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.25rem;
+  border-block-end: 1px solid var(--briar-rule);
+}
+
+.article .icon-gallery code {
+  padding: 0;
+  background: none;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--briar-ink-2);
+}
+
+.brand-board {
+  display: grid;
+  border: 1px solid var(--briar-rule);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Each panel sets its own scheme, so the page colour and the ink inside it are that
+   scheme's whatever the page is in. */
+.brand-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 1.5rem 2rem;
+  padding: 2.5rem 1.5rem;
+  background-color: var(--briar-page);
+  color: var(--briar-ink);
+}
+
+.brand-mark {
+  inline-size: 6rem;
+  block-size: 6rem;
+}
+
+.brand-lockup {
+  inline-size: min(100%, 15rem);
+  block-size: auto;
+}
+
+@media (min-width: 40rem) {
+  .brand-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.brand-construction {
+  margin: 0;
+  border: 1px solid var(--briar-rule);
+  border-radius: 10px;
+}
+
+.brand-construction svg {
+  display: block;
+  inline-size: min(100%, 20rem);
+  margin: 1.5rem auto;
+  overflow: visible;
+}
+
+.construction-grid line {
+  stroke: var(--briar-rule);
+  stroke-width: 0.06;
+}
+
+.construction-fill {
+  fill: color-mix(in srgb, var(--briar-ink) 12%, transparent);
+}
+
+.construction-lines circle {
+  fill: none;
+  stroke: var(--briar-accent-ink);
+  stroke-width: 0.12;
+}
+
+.construction-points circle {
+  fill: var(--briar-accent-ink);
+}
+
+.brand-construction figcaption {
+  padding: 0.625rem 1rem;
+  border-block-start: 1px solid var(--briar-rule);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--briar-ink-2);
+}
+
+/* ── Paper ─────────────────────────────────────────────────────────────── */
+
+/* Printed, a page of the docs is its article: no header, rail or footer, black on white,
+   and every link followed by where it goes. */
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    background: none;
+  }
+
+  .header,
+  .footer,
+  .doc-nav,
+  .toc,
+  .page-tools,
+  .pager,
+  .code-tools,
+  .copy {
+    display: none;
+  }
+
+  .docs {
+    display: block;
+    padding: 0;
+  }
+
+  .code-clip:not([data-open]) pre {
+    max-block-size: none;
+    mask-image: none;
+  }
+
+  .code pre {
+    white-space: pre-wrap;
+  }
+
+  .article :is(h2, h3) {
+    break-after: avoid;
+  }
+
+  .article :is(table, pre, figure, .demo) {
+    break-inside: avoid;
+  }
+
+  .article a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.875em;
+    color: var(--briar-ink-2);
+  }
+}
+
+/* ── Forced colours ────────────────────────────────────────────────────── */
+
+@media (forced-colors: active) {
+  .doc-links a[aria-current='page'],
+  .nav a[aria-current='page'] {
+    text-decoration: underline;
+  }
+
+  .finder-results a[data-marked] {
+    outline-width: 2px;
+  }
+
+  /* A swatch is a picture of a colour. Forcing it to a system colour would make every
+     one the same. */
+  .chip {
+    forced-color-adjust: none;
+  }
+}

@@ -1,0 +1,1131 @@
+/*
+ * Components, second file: the entry points added after the first nineteen.
+ *
+ * Same contract as components.css. Posture comes from postures.css; this adds geometry
+ * and how each surface enters and leaves. Nothing here may shift on hover, focus or
+ * press (scripts/stability.ts checks).
+ */
+@layer briar.components {
+  /* ── Avatar ──────────────────────────────────────────────────────────── */
+
+  /* The size of the band, so it lines up with the controls beside it. */
+  .briar-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--briar-h);
+    block-size: var(--briar-h);
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--briar-ink) 10%, var(--briar-page));
+    color: var(--briar-ink-2);
+    font-size: 0.6875rem;
+    line-height: 1;
+    font-weight: 500;
+    vertical-align: middle;
+    user-select: none;
+    /* A hairline over the picture, so a pale photo still has an edge. */
+    outline: 1px solid var(--briar-rule);
+    outline-offset: -1px;
+  }
+
+  .briar-avatar-image {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .briar-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* ── Meter and progress ──────────────────────────────────────────────── */
+
+  .briar-meter {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.375rem 0.75rem;
+    inline-size: 14rem;
+    max-inline-size: 100%;
+  }
+
+  .briar-meter-track {
+    box-sizing: border-box;
+    grid-column: 1 / -1;
+    block-size: 0.375rem;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 999px;
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--briar-ink) 10%, var(--briar-well));
+  }
+
+  .briar-meter-indicator {
+    background-color: var(--briar-accent);
+  }
+
+  /* Progress arrives in steps. A short linear move joins them; a meter is a reading
+     and simply shows its value. */
+  .briar-progress-indicator {
+    transition: width calc(200ms * var(--briar-motion)) linear;
+  }
+
+  /* Unknown length: a segment crosses the track. Base UI sets no width in this state. */
+  .briar-progress-indicator:where([data-indeterminate]) {
+    inline-size: 40%;
+    block-size: 100%;
+    animation: briar-progress-cross calc(1600ms / max(var(--briar-motion), 0.001)) ease-in-out infinite;
+  }
+
+  @keyframes briar-progress-cross {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
+    }
+  }
+
+  @keyframes briar-progress-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  /* Reduced motion: no travel. The bar fills the track and breathes. */
+  @media (prefers-reduced-motion: reduce) {
+    .briar-progress-indicator:where([data-indeterminate]) {
+      inline-size: 100%;
+      animation: briar-progress-pulse 2s linear infinite;
+    }
+  }
+
+  /* ── Fieldset and form ───────────────────────────────────────────────── */
+
+  .briar-fieldset {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .briar-fieldset-legend {
+    padding: 0;
+    font-size: var(--briar-font);
+    line-height: var(--briar-leading);
+    font-weight: 600;
+    color: var(--briar-ink);
+  }
+
+  .briar-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  /* ── Disclosure: accordion and collapsible ───────────────────────────── */
+
+  .briar-disclosure {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--briar-gap);
+    inline-size: 100%;
+    min-block-size: var(--briar-h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--briar-radius-item);
+    background: none;
+    font: inherit;
+    font-size: var(--briar-font);
+    line-height: var(--briar-leading);
+    font-weight: 500;
+    color: var(--briar-ink);
+    text-align: start;
+    cursor: var(--briar-cursor);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: 0 solid var(--briar-focus);
+    outline-offset: var(--briar-focus-offset);
+  }
+
+  .briar-disclosure:where(:focus-visible) {
+    outline-width: var(--briar-focus-width);
+  }
+
+  .briar-disclosure:where([data-disabled], :disabled) {
+    color: var(--briar-ink-3);
+  }
+
+  /* The mark leads and turns a quarter, as the platform's own <details> does. It turns
+     in place inside a fixed 16px box, so the label never moves. */
+  .briar-disclosure-chevron {
+    color: var(--briar-ink-2);
+    transition: rotate calc(150ms * var(--briar-motion) * var(--briar-travel)) var(--briar-ease-out);
+  }
+
+  .briar-disclosure:where([data-panel-open]) > .briar-disclosure-chevron {
+    rotate: 90deg;
+  }
+
+  .briar-disclosure:where([data-panel-open]) > .briar-disclosure-chevron:dir(rtl) {
+    rotate: -90deg;
+  }
+
+  /* Height is the one thing a disclosure exists to change. It opens and closes over
+     150ms; under reduced motion it is simply open or shut. */
+  .briar-disclosure-panel {
+    box-sizing: border-box;
+    overflow: hidden;
+    font-size: var(--briar-font);
+    line-height: 1.1875rem;
+    color: var(--briar-ink-2);
+    transition: height calc(150ms * var(--briar-motion) * var(--briar-travel)) var(--briar-ease-out);
+  }
+
+  .briar-accordion-panel {
+    height: var(--accordion-panel-height);
+    /* Text in the panel starts under the label, not under the mark. */
+    padding-inline-start: calc(var(--briar-icon) + var(--briar-gap));
+  }
+
+  .briar-collapsible-panel {
+    height: var(--collapsible-panel-height);
+    padding-inline-start: calc(var(--briar-icon) + var(--briar-gap));
+  }
+
+  .briar-disclosure-panel:where([data-starting-style], [data-ending-style]) {
+    height: 0;
+  }
+
+  /* Space under the content is a pseudo-element, not padding: padding would keep a
+     closed panel from reaching zero height. */
+  .briar-accordion-panel::after {
+    content: '';
+    display: block;
+    block-size: 0.75rem;
+  }
+
+  .briar-accordion {
+    display: flex;
+    flex-direction: column;
+    border-block-start: 1px solid var(--briar-rule);
+  }
+
+  .briar-accordion-item {
+    border-block-end: 1px solid var(--briar-rule);
+  }
+
+  .briar-accordion-header {
+    margin: 0;
+    font: inherit;
+  }
+
+  .briar-accordion-trigger {
+    min-block-size: 2.25rem;
+  }
+
+  /* ── Scroll area ─────────────────────────────────────────────────────── */
+
+  .briar-scroll-area {
+    min-block-size: 0;
+  }
+
+  .briar-scroll-area-viewport {
+    block-size: 100%;
+    max-block-size: inherit;
+    border-radius: inherit;
+    overscroll-behavior: contain;
+    outline: 0 solid var(--briar-focus);
+    outline-offset: calc(var(--briar-focus-width) * -1);
+  }
+
+  .briar-scroll-area-viewport:where(:focus-visible) {
+    outline-width: var(--briar-focus-width);
+  }
+
+  /* The bar lies over the content and takes no room, so nothing reflows when it shows.
+     It is there the moment you scroll or point, and fades once you stop. */
+  .briar-scroll-area-scrollbar {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    inline-size: 0.625rem;
+    padding: 2px;
+    opacity: 0;
+    touch-action: none;
+    user-select: none;
+    transition: opacity calc(200ms * var(--briar-motion)) linear calc(400ms * var(--briar-motion));
+  }
+
+  .briar-scroll-area-scrollbar:where([data-orientation='horizontal']) {
+    flex-direction: column;
+    inline-size: auto;
+    block-size: 0.625rem;
+  }
+
+  .briar-scroll-area-scrollbar:where([data-hovering], [data-scrolling]) {
+    opacity: 1;
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+
+  .briar-scroll-area-thumb {
+    inline-size: 100%;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--briar-ink) 45%, transparent);
+  }
+
+  .briar-scroll-area-thumb:where([data-orientation='horizontal']) {
+    inline-size: var(--scroll-area-thumb-width);
+    block-size: 100%;
+  }
+
+  /* ── Number field ────────────────────────────────────────────────────── */
+
+  .briar-number-field-group {
+    display: inline-flex;
+    isolation: isolate;
+  }
+
+  /* Joined segments, as in a toggle group: they share edges and nothing sinks. */
+  .briar-number-field-step {
+    inline-size: var(--briar-h);
+    padding: 0;
+    border-radius: 0;
+    translate: none;
+  }
+
+  .briar-number-field-input {
+    z-index: 1;
+    inline-size: 4.5rem;
+    margin-inline: -1px;
+    border-radius: 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .briar-number-field-group > :where(:first-child) {
+    border-start-start-radius: var(--briar-radius-control);
+    border-end-start-radius: var(--briar-radius-control);
+  }
+
+  .briar-number-field-group > :where(:last-child) {
+    border-start-end-radius: var(--briar-radius-control);
+    border-end-end-radius: var(--briar-radius-control);
+  }
+
+  .briar-number-field-group > :where(:focus-visible) {
+    z-index: 2;
+  }
+
+  .briar-number-field-scrub {
+    cursor: ew-resize;
+    user-select: none;
+  }
+
+  .briar-number-field-cursor {
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.4));
+  }
+
+  /* ── One-time code ───────────────────────────────────────────────────── */
+
+  .briar-otp-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .briar-otp-field-input {
+    inline-size: var(--briar-h);
+    padding: 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .briar-otp-field-separator {
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 1px;
+    background-color: var(--briar-ink-3);
+  }
+
+  /* ── Toolbar ─────────────────────────────────────────────────────────── */
+
+  /* One gap everywhere: 4px between the strip's edge and its buttons, and 4px between
+     one button and the next, so the rhythm inside matches the rim. */
+  .briar-toolbar {
+    --_gap: 0.25rem;
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--_gap);
+    max-inline-size: 100%;
+    padding: calc(var(--_gap) - 1px);
+    border: 1px solid var(--briar-edge);
+    /* Concentric with the buttons it holds: their radius plus the 4px around them. */
+    border-radius: min(
+      calc(var(--briar-radius-control) + var(--_gap) * var(--briar-concentric)),
+      calc(var(--briar-radius-control) * 3)
+    );
+  }
+
+  .briar-toolbar:where([data-orientation='vertical']) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Nothing in a toolbar sinks. A pressed toggle beside an unpressed one would sit a
+     pixel lower, and the row of labels would lose its line. */
+  .briar-toolbar .briar-raised {
+    translate: none;
+  }
+
+  /* Text buttons in a strip are quiet, so they need less room than a button with a
+     face: 8px each side instead of 12. */
+  .briar-toolbar .briar-control:where(:not([data-icon-only], .briar-input)) {
+    padding-inline: calc(0.5rem - 1px);
+  }
+
+  .briar-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: var(--_gap);
+  }
+
+  .briar-toolbar:where([data-orientation='vertical']) .briar-toolbar-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* A hairline with the same 4px either side as everything else, inset from the rim. */
+  .briar-toolbar-separator {
+    flex: none;
+    align-self: stretch;
+    background-color: var(--briar-rule);
+  }
+
+  .briar-toolbar-separator:where([data-orientation='vertical']) {
+    inline-size: 1px;
+    margin-block: 0.25rem;
+  }
+
+  .briar-toolbar-separator:where([data-orientation='horizontal']) {
+    block-size: 1px;
+    margin-inline: 0.25rem;
+  }
+
+  .briar-toolbar-input {
+    inline-size: 6rem;
+  }
+
+  .briar-toolbar-link {
+    display: inline-flex;
+    align-items: center;
+    block-size: var(--briar-h);
+    padding: 0 0.5rem;
+    border-radius: var(--briar-radius-control);
+    font-size: var(--briar-font);
+    line-height: var(--briar-leading);
+    color: var(--briar-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    outline: 0 solid var(--briar-focus);
+    outline-offset: var(--briar-focus-offset);
+  }
+
+  .briar-toolbar-link:where(:focus-visible) {
+    outline-width: var(--briar-focus-width);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .briar-toolbar-link:where(:hover) {
+      background-color: color-mix(in srgb, var(--briar-ink) 7%, transparent);
+    }
+  }
+
+  /* ── Menubar ─────────────────────────────────────────────────────────── */
+
+  /* Titles are quiet (see the ghost rules in postures.css) and do not sink: the
+     pointer runs along a menubar, and a row of titles dipping in turn would read as
+     the text shifting. */
+  .briar-menubar {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .briar-menubar:where([data-orientation='vertical']) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .briar-menubar > .briar-raised {
+    translate: none;
+  }
+
+  /* ── Context menu ────────────────────────────────────────────────────── */
+
+  .briar-context-menu-trigger {
+    -webkit-touch-callout: none;
+  }
+
+  /* ── A field with parts inside: combobox, autocomplete ───────────────── */
+
+  /* The group is the well. The input inside it gives up its own edge and floor, so
+     there is one field, with one ring, however many parts it holds. */
+  .briar-input-group {
+    justify-content: flex-start;
+    gap: 0;
+    inline-size: 14rem;
+    max-inline-size: 100%;
+    padding: 0;
+    cursor: text;
+    outline-offset: -1px;
+  }
+
+  /* A control's hit-area overlay would cover the input. The group needs none. */
+  .briar-input-group::after {
+    content: none;
+  }
+
+  .briar-input-group:where(:has(.briar-input:focus-visible)) {
+    --_ring: 0 0 0 0 transparent;
+    outline-width: var(--briar-focus-width);
+  }
+
+  .briar-input-group > .briar-input {
+    flex: 1;
+    inline-size: auto;
+    min-inline-size: 0;
+    block-size: 100%;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    box-shadow: none;
+    outline: 0;
+  }
+
+  /* Clear and open: 24px squares that nest inside the well's corner. */
+  .briar-input-action {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin: 0;
+    margin-inline-end: 1px;
+    padding: 0;
+    border: 0;
+    border-radius: max(0px, calc(var(--briar-radius-control) - 2px * var(--briar-concentric)));
+    background: none;
+    color: var(--briar-ink-2);
+    cursor: var(--briar-cursor);
+    -webkit-tap-highlight-color: transparent;
+    outline: 0 solid var(--briar-focus);
+    outline-offset: -2px;
+  }
+
+  .briar-input-action:where(:focus-visible) {
+    outline-width: var(--briar-focus-width);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .briar-input-action:where(:hover):where(:not(:disabled, [data-disabled])) {
+      color: var(--briar-ink);
+      background-color: color-mix(in srgb, var(--briar-ink) 7%, transparent);
+    }
+  }
+
+  .briar-input-action:where(:active, [data-pressed], [data-popup-open]):where(:not(:disabled, [data-disabled])) {
+    color: var(--briar-ink);
+    background-color: color-mix(in srgb, var(--briar-ink) 11%, transparent);
+  }
+
+  .briar-input-action:where(:disabled, [data-disabled]) {
+    color: var(--briar-ink-3);
+  }
+
+  /* Several values: chips share the well with the input and wrap. */
+  .briar-combobox-chips {
+    flex-wrap: wrap;
+    gap: 2px;
+    block-size: auto;
+    min-block-size: var(--briar-h);
+    padding: 2px;
+    white-space: normal;
+  }
+
+  .briar-combobox-chips > .briar-input {
+    flex: 1 1 3rem;
+    block-size: 1.375rem;
+    padding-inline: 0.375rem;
+  }
+
+  .briar-combobox-chip {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    block-size: 1.375rem;
+    padding-inline: 0.4375rem 2px;
+    border-radius: max(0px, calc(var(--briar-radius-control) - 3px * var(--briar-concentric)));
+    background-color: color-mix(in srgb, var(--briar-ink) 9%, transparent);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--briar-ink);
+    cursor: var(--briar-cursor);
+    user-select: none;
+    outline: 0;
+  }
+
+  .briar-combobox-chip:where([data-highlighted], :focus-visible) {
+    color: var(--briar-on-accent);
+    background-color: var(--briar-accent);
+  }
+
+  .briar-combobox-chip-remove {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: max(0px, calc(var(--briar-radius-control) - 5px * var(--briar-concentric)));
+    background: none;
+    color: inherit;
+    opacity: 0.65;
+    cursor: var(--briar-cursor);
+    outline: 0;
+  }
+
+  .briar-combobox-chip-remove > .briar-icon {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    stroke-width: 2;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .briar-combobox-chip-remove:where(:hover) {
+      opacity: 1;
+    }
+  }
+
+  /* The list is at least as wide as its field. Like a menu, it is used constantly: it
+     is complete in the frame it opens and fades when it leaves. */
+  .briar-combobox-popup {
+    min-inline-size: var(--anchor-width);
+    transition: opacity var(--briar-dur-popup-out) linear;
+  }
+
+  .briar-combobox-popup:where([data-ending-style]) {
+    opacity: 0;
+  }
+
+  .briar-combobox-popup:where([data-instant]) {
+    transition: none;
+  }
+
+  .briar-combobox-list {
+    outline: 0;
+  }
+
+  .briar-popup-empty,
+  .briar-popup-status {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--briar-item-h);
+    padding: 0 var(--briar-item-pad);
+    color: var(--briar-ink-2);
+    user-select: none;
+  }
+
+  .briar-popup-empty:empty,
+  .briar-popup-status:empty {
+    display: none;
+  }
+
+  /* ── Preview card ────────────────────────────────────────────────────── */
+
+  .briar-preview-card-trigger {
+    border-radius: 2px;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+    outline: 0 solid var(--briar-focus);
+    outline-offset: 1px;
+  }
+
+  .briar-preview-card-trigger:where(:focus-visible) {
+    outline-width: var(--briar-focus-width);
+  }
+
+  .briar-preview-card-popup {
+    max-inline-size: min(20rem, var(--available-width));
+  }
+
+  /* ── Navigation menu ─────────────────────────────────────────────────── */
+
+  .briar-navigation-menu-list {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .briar-navigation-menu-item {
+    display: flex;
+  }
+
+  /* Opened by hover, so titles do not sink (see Menubar). */
+  .briar-navigation-menu-trigger {
+    padding-inline-end: calc(var(--briar-inset) - 1px - 0.25rem);
+    translate: none;
+  }
+
+  .briar-navigation-menu-icon {
+    display: flex;
+    flex: none;
+    color: var(--briar-ink-2);
+  }
+
+  /*
+   * One popup serves every title. By default it is simply where it needs to be, at
+   * the size it needs to be, in the frame it is asked for. With internal motion on, it
+   * travels between titles and its size follows, in 150ms; all the durations below are
+   * 0ms otherwise.
+   */
+  .briar-navigation-menu-positioner {
+    box-sizing: border-box;
+    inline-size: var(--positioner-width);
+    block-size: var(--positioner-height);
+    max-inline-size: var(--available-width);
+    transition-property: top, left, right, bottom;
+    transition-duration: var(--briar-dur-internal);
+    transition-timing-function: ease-in-out;
+  }
+
+  .briar-navigation-menu-positioner:where([data-instant]) {
+    transition: none;
+  }
+
+  .briar-navigation-menu-popup {
+    position: relative;
+    inline-size: var(--popup-width);
+    block-size: var(--popup-height);
+    /* The hairline is a shadow here, not a border, so the measured size is the size. */
+    border: 0;
+    border-radius: var(--briar-radius-popup);
+    box-shadow:
+      0 0 0 1px var(--briar-float-edge),
+      var(--briar-shadow-popup);
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--briar-dur-popup-out) linear,
+      width var(--briar-dur-internal) ease-in-out,
+      height var(--briar-dur-internal) ease-in-out;
+  }
+
+  .briar-navigation-menu-popup:where([data-ending-style]) {
+    opacity: 0;
+  }
+
+  .briar-navigation-menu-viewport {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .briar-navigation-menu-content {
+    box-sizing: border-box;
+    inline-size: max-content;
+    min-inline-size: 12rem;
+    max-inline-size: calc(100vw - 2rem);
+    block-size: 100%;
+    /* The 1px stands in for the border this popup does not have, so its rows start
+       where a menu's do and line up with the title above. */
+    padding: calc(var(--briar-popup-pad) + 1px);
+    transition:
+      opacity calc(var(--briar-dur-internal) / 2) linear,
+      translate var(--briar-dur-internal) ease-in-out;
+  }
+
+  .briar-navigation-menu-content:where([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+
+  .briar-navigation-menu-content:where([data-starting-style]):where([data-activation-direction='left']),
+  .briar-navigation-menu-content:where([data-ending-style]):where([data-activation-direction='right']) {
+    translate: -25% 0;
+  }
+
+  .briar-navigation-menu-content:where([data-starting-style]):where([data-activation-direction='right']),
+  .briar-navigation-menu-content:where([data-ending-style]):where([data-activation-direction='left']) {
+    translate: 25% 0;
+  }
+
+  .briar-navigation-menu-content :where(ul, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A link inside the popup is a row; a link in the bar itself is a title. */
+  .briar-navigation-menu-link {
+    box-sizing: border-box;
+    display: block;
+    padding: 0.25rem var(--briar-item-pad);
+    border-radius: var(--briar-radius-item);
+    color: var(--briar-ink);
+    text-decoration: none;
+    outline: 0 solid var(--briar-focus);
+    outline-offset: -2px;
+  }
+
+  .briar-navigation-menu-link:where(:focus-visible) {
+    outline-width: var(--briar-focus-width);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .briar-navigation-menu-link:where(:hover) {
+      background-color: color-mix(in srgb, var(--briar-ink) 7%, transparent);
+    }
+  }
+
+  .briar-navigation-menu-link:where([data-active]) {
+    background-color: color-mix(in srgb, var(--briar-ink) 9%, transparent);
+  }
+
+  .briar-navigation-menu-item > .briar-navigation-menu-link {
+    display: inline-flex;
+    align-items: center;
+    block-size: var(--briar-h);
+    padding: 0 var(--briar-inset);
+    border-radius: var(--briar-radius-control);
+    font-size: var(--briar-font);
+    line-height: var(--briar-leading);
+    white-space: nowrap;
+    outline-offset: var(--briar-focus-offset);
+  }
+
+  /* ── Drawer ──────────────────────────────────────────────────────────── */
+
+  .briar-drawer-viewport {
+    position: fixed;
+    inset: 0;
+  }
+
+  /* The backdrop clears as the sheet is dragged away, in step with the finger. */
+  .briar-drawer-backdrop {
+    opacity: calc(1 - var(--drawer-swipe-progress, 0));
+    transition-duration: calc(350ms * var(--briar-motion));
+  }
+
+  .briar-drawer-backdrop:where([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+
+  .briar-drawer-backdrop:where([data-ending-style]) {
+    transition-duration: calc(250ms * var(--briar-motion));
+  }
+
+  .briar-drawer-backdrop:where([data-swiping]) {
+    transition-duration: 0s;
+  }
+
+  /*
+   * A sheet from the bottom edge unless `swipeDirection` says otherwise.
+   *
+   * It follows the finger frame for frame: while it is being dragged it has no
+   * transition at all. Released, it settles on a curve that starts fast, and a harder
+   * flick leaves sooner. Under reduced motion it fades instead of travelling.
+   *
+   * --_bleed is surface kept beyond the screen edge, so pulling the sheet the wrong
+   * way never shows a gap behind it.
+   */
+  .briar-drawer-popup {
+    --_bleed: 3rem;
+    --_pad: 1rem;
+    --_x: var(--drawer-swipe-movement-x, 0px);
+    --_y: calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px));
+
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: calc(var(--_bleed) * -1);
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    inline-size: auto;
+    max-inline-size: 32rem;
+    max-block-size: calc(100dvh - 3rem + var(--_bleed));
+    margin-inline: auto;
+    padding: var(--_pad);
+    padding-block-end: calc(var(--_pad) + var(--_bleed) + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--briar-radius-dialog) var(--briar-radius-dialog) 0 0;
+    box-shadow: var(--briar-shadow-dialog);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: var(--_x) var(--_y);
+    transition:
+      translate calc(350ms * var(--briar-motion)) cubic-bezier(0.32, 0.72, 0, 1),
+      opacity calc(200ms * var(--briar-motion)) linear;
+  }
+
+  /* The grabber: says the sheet can be dragged. */
+  .briar-drawer-popup:where(:not([data-swipe-direction]), [data-swipe-direction='down'])::before {
+    content: '';
+    flex: none;
+    align-self: center;
+    inline-size: 2.25rem;
+    block-size: 0.25rem;
+    margin-block: -0.375rem 0.25rem;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--briar-ink) 22%, transparent);
+  }
+
+  .briar-drawer-popup:where([data-swipe-direction='up']) {
+    inset-block: calc(var(--_bleed) * -1) auto;
+    padding-block: calc(var(--_pad) + var(--_bleed) + env(safe-area-inset-top, 0px)) var(--_pad);
+    border-radius: 0 0 var(--briar-radius-dialog) var(--briar-radius-dialog);
+  }
+
+  .briar-drawer-popup:where([data-swipe-direction='right'], [data-swipe-direction='left']) {
+    inset-block: 0;
+    inline-size: calc(20rem + var(--_bleed));
+    max-inline-size: calc(100vw - 3rem + var(--_bleed));
+    max-block-size: none;
+    margin-inline: 0;
+    padding-block-end: var(--_pad);
+  }
+
+  .briar-drawer-popup:where([data-swipe-direction='right']) {
+    left: auto;
+    right: calc(var(--_bleed) * -1);
+    padding-right: calc(var(--_pad) + var(--_bleed));
+    border-radius: var(--briar-radius-dialog) 0 0 var(--briar-radius-dialog);
+  }
+
+  .briar-drawer-popup:where([data-swipe-direction='left']) {
+    right: auto;
+    left: calc(var(--_bleed) * -1);
+    padding-left: calc(var(--_pad) + var(--_bleed));
+    border-radius: 0 var(--briar-radius-dialog) var(--briar-radius-dialog) 0;
+  }
+
+  .briar-drawer-popup:where([data-starting-style], [data-ending-style]) {
+    opacity: calc(1 - var(--_fade, 0));
+    translate: var(--_x) calc(100% * var(--briar-travel));
+  }
+
+  .briar-drawer-popup:where([data-swipe-direction='up']):where([data-starting-style], [data-ending-style]) {
+    translate: var(--_x) calc(-100% * var(--briar-travel));
+  }
+
+  .briar-drawer-popup:where([data-swipe-direction='right']):where([data-starting-style], [data-ending-style]) {
+    translate: calc(100% * var(--briar-travel)) var(--_y);
+  }
+
+  .briar-drawer-popup:where([data-swipe-direction='left']):where([data-starting-style], [data-ending-style]) {
+    translate: calc(-100% * var(--briar-travel)) var(--_y);
+  }
+
+  .briar-drawer-popup:where([data-ending-style]) {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * 250ms * var(--briar-motion));
+  }
+
+  .briar-drawer-popup:where([data-swiping]) {
+    transition-duration: 0s;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .briar-drawer-popup {
+      --_fade: 1;
+    }
+  }
+
+  .briar-drawer-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  /* ── Toast ───────────────────────────────────────────────────────────── */
+
+  .briar-toast-viewport {
+    position: fixed;
+    z-index: 1;
+    inset-block-end: 1rem;
+    inset-inline-end: 1rem;
+    inline-size: 22.5rem;
+    max-inline-size: calc(100vw - 2rem);
+  }
+
+  /*
+   * Toasts stand in a column, each one whole. They do not collapse into a stack that
+   * opens on hover: that would move things under the pointer, which Briar never does.
+   *
+   * A toast rises into place. The ones already there move up to make room, and when
+   * one leaves it fades where it stands (or carries on the way it was flicked) while
+   * the rest settle. A toast being dragged has no transition.
+   */
+  .briar-toast {
+    --_gap: 0.5rem;
+    --_x: var(--toast-swipe-movement-x, 0px);
+    --_rest: calc((var(--toast-offset-y, 0px) + var(--toast-index, 0) * var(--_gap)) * -1);
+    --_y: calc(var(--_rest) + var(--toast-swipe-movement-y, 0px));
+
+    position: absolute;
+    z-index: calc(1000 - var(--toast-index, 0));
+    inset-inline: 0;
+    inset-block-end: 0;
+    box-sizing: border-box;
+    border-radius: var(--briar-radius-popup);
+    translate: var(--_x) var(--_y);
+    transition:
+      translate calc(300ms * var(--briar-motion)) var(--briar-ease-out),
+      opacity calc(300ms * var(--briar-motion)) linear;
+    user-select: none;
+  }
+
+  /* Keeps the pointer "inside" while it crosses the gap, so timers stay paused. */
+  .briar-toast::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    block-size: calc(var(--_gap) + 1px);
+  }
+
+  .briar-toast:where([data-starting-style]) {
+    opacity: 0;
+    translate: var(--_x) calc(var(--_y) + (100% + var(--_gap)) * var(--briar-travel));
+  }
+
+  .briar-toast:where([data-ending-style]) {
+    opacity: 0;
+    transition-duration: calc(150ms * var(--briar-motion));
+  }
+
+  .briar-toast:where([data-ending-style]):where([data-swipe-direction='right']) {
+    translate: calc(var(--_x) + 100% * var(--briar-travel)) var(--_y);
+  }
+
+  .briar-toast:where([data-ending-style]):where([data-swipe-direction='left']) {
+    translate: calc(var(--_x) - 100% * var(--briar-travel)) var(--_y);
+  }
+
+  .briar-toast:where([data-ending-style]):where([data-swipe-direction='down']) {
+    translate: var(--_x) calc(var(--_y) + 100% * var(--briar-travel));
+  }
+
+  .briar-toast:where([data-ending-style]):where([data-swipe-direction='up']) {
+    translate: var(--_x) calc(var(--_y) - 100% * var(--briar-travel));
+  }
+
+  /* Over the provider's limit: kept for assistive technology, not shown. */
+  .briar-toast:where([data-limited]) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .briar-toast:where([data-swiping]) {
+    transition-duration: 0s;
+  }
+
+  .briar-toast-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+    align-items: start;
+    padding: 0.625rem 0.5rem 0.625rem 0.75rem;
+  }
+
+  .briar-toast-title,
+  .briar-toast-description {
+    grid-column: 1;
+    margin: 0;
+    font-size: var(--briar-font);
+  }
+
+  .briar-toast-title {
+    /* One line of title is as tall as the close button beside it. */
+    padding-block: 0.25rem;
+    line-height: 1rem;
+    font-weight: 600;
+    color: var(--briar-ink);
+  }
+
+  .briar-toast-description {
+    line-height: 1.1875rem;
+    color: var(--briar-ink-2);
+  }
+
+  .briar-toast-action {
+    grid-column: 1;
+    justify-self: start;
+    margin-block: 0.5rem 0.125rem;
+  }
+
+  .briar-toast-close {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* ── Forced colours ──────────────────────────────────────────────────── */
+
+  @media (forced-colors: active) {
+    .briar-meter-indicator,
+    .briar-scroll-area-thumb {
+      background-color: Highlight;
+    }
+
+    .briar-combobox-chip {
+      border: 1px solid CanvasText;
+    }
+
+    .briar-combobox-chip:where([data-highlighted], :focus-visible) {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background-color: Highlight;
+    }
+
+    .briar-toolbar-separator,
+    .briar-otp-field-separator {
+      background-color: CanvasText;
+    }
+
+    .briar-navigation-menu-popup {
+      border: 1px solid CanvasText;
+    }
+
+    .briar-navigation-menu-link:where([data-active]),
+    .briar-input-action:where([data-popup-open]) {
+      outline-width: var(--briar-focus-width);
+    }
+  }
+}
