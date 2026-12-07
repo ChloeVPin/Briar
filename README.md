@@ -37,4 +37,4 @@ Behaviour and accessibility come from Base UI, MIT. Default icons are IconMCP, M
 
 ## License
 
-MIT
+[MIT](LICENSE)
