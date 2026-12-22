@@ -27,6 +27,7 @@ Run from the repository root. Bun is the package manager and script runner; do n
 | `bun run test` | Every bug there has been and every promise the docs make, in a headless Chrome. The site's tests read the last build |
 | `bun run check` | Typecheck, both lints, the build, then the tests |
 | `bun run --cwd site links [address]` | Against a running site: follows every link from the sitemap and fails on a dead one or a missing heading. Defaults to port 3000 |
+| `bun run --cwd site showcase [address] [names]` | Writes the pages of `showcase/`. With the address of a running site it takes the pictures too, or only the ones named |
 | `bun run --cwd site brand` | Rewrites the tab icon, `favicon.ico`, the home-screen icons and `public/brand` from `content/brand.ts` |
 
 After deleting or renaming a route, run `./node_modules/.bin/next typegen` in `site/` before `typecheck`. The
@@ -63,13 +64,19 @@ incremental cache is stale. Delete `site/tsconfig.tsbuildinfo` and run it again.
   when someone reaches for their button. Import one of them anywhere else, and every page carries it again.
 - **The search** (`lib/search.ts`) looks at names first, then at the other names people use for a thing (`also` in
   `content/navigation.ts`), then at the sentence about it. `test/search.test.ts` has what people ask for.
+- **The showcase** (`showcase/`) is the docs again as pages of the repository, for people on GitHub. It is written, never
+  edited: the words come from `lib/markdown.ts` through `scripts/showcase/pages.ts`, and `test/showcase.test.ts` fails
+  when they are old. It cannot tell when a picture is. After a change to a demo or the stylesheet, build, start the
+  site and take them again. What happens in each recording is in `scripts/showcase/scenes.ts`.
+- **A recording is on a clock of its own** (`scripts/showcase/film.ts`). Timers and animations stand still while a frame
+  is taken. Do not wait with real time in a scene.
 - **The API reference is Base UI's own**, read at build time from `docs/react/components/*.md` inside the installed
   `@base-ui/react` (`content/api.ts`). Nothing is copied into the repository, so it cannot describe another release.
 - **The site's address** is `https://briar.vercel.app`, the `home` constant in `content/site.ts`. A production
   build uses it for canonical links, the sitemap, `robots.txt`, `llms.txt` and the share images; `SITE_URL`
   overrides it, and in development it is `localhost`.
 - **Deploying:** the Vercel project is `briar`, root directory `site`. `npx vercel deploy --prod` from the
-  repository root. `.vercelignore` keeps `design/` and the snapshots out of the upload.
+  repository root. `.vercelignore` keeps `design/`, `showcase/` and the snapshots out of the upload.
 - **`/.well-known/security.txt`** answers 404 until `SECURITY_CONTACT` is set at build time.
 - **Share images** are drawn by `lib/og.tsx` with the static Allo instances in `assets/fonts` (see its README).
   The renderer cannot read the variable WOFF2 the pages use.

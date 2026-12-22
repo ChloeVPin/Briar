@@ -4,6 +4,10 @@
 
 Base UI, lightly finished. The same components, parts, and props as [Base UI](https://base-ui.com) 1.9.0, with a visual layer built only from conventions that have already lasted.
 
+<a href="showcase/README.md"><picture><source media="(prefers-reduced-motion:reduce) and (prefers-color-scheme:dark)" srcset="showcase/media/rose-still-dark.webp"><source media="(prefers-reduced-motion:reduce)" srcset="showcase/media/rose-still.webp"><source media="(prefers-color-scheme: dark)" srcset="showcase/media/rose-dark.webp"><img src="showcase/media/rose.webp" width="800" alt="The Briar rose, five discs about a sixth. A pointer drags Relief, and the discs rise and go flat. It drags Radius, and they turn into squares and back. It chooses another accent."></picture></a>
+
+**[Open the showcase](showcase/README.md)** to see all 37 components in use and set the finish, without leaving GitHub.
+
 Pre-release. Not on npm yet. The site is at [briar.vercel.app](https://briar.vercel.app).
 
 ## Run
@@ -17,6 +21,7 @@ bun run dev
 | --- | --- |
 | `packages/briar` | The library (`@briar-ui/react`, provisional name) |
 | `site` | The documentation site, built from the library |
+| `showcase` | The same docs as pages of this repository, with every component recorded |
 | `design` | The reasoning: brief, research, principles, system, motion, decisions |
 
 ## Checks

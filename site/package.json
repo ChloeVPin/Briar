@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "brand": "bun run scripts/brand.ts",
-    "links": "bun run scripts/links.ts"
+    "links": "bun run scripts/links.ts",
+    "showcase": "bun run scripts/showcase.ts"
   },
   "browserslist": [
     "chrome 125",

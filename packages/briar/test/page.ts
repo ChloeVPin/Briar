@@ -32,9 +32,16 @@ const FEATURES: Record<Media, Record<string, string>> = {
 
 export type Page = Awaited<ReturnType<typeof openPage>>;
 
+/**
+ * `loading="lazy"` starts 1250 pixels away in Chrome, and 3000 away in the Chrome that is only
+ * for tests. Either can be the one that is found, so both are given the first.
+ */
+const lazy = ['Unknown', '4G'].map((network) => `lazyLoadingImageMarginPx${network}=1250`).join();
+const backend = { type: 'chrome', url: false, argv: [`--blink-settings=${lazy}`] } as const;
+
 /** A headless Chrome of our own, on one address. Any tab that is already open is left alone. */
 export async function openView(address: string, { width = 1000, height = 800 } = {}) {
-  const view = new Bun.WebView({ width, height, backend: { type: 'chrome', url: false } });
+  const view = new Bun.WebView({ width, height, backend });
   await view.navigate(address);
   return {
     view,
@@ -184,7 +191,7 @@ export async function openPage({ edits = {}, sheet = css }: { edits?: Edits; she
 /** Chrome is found the way Bun finds it. Without one, the tests that need a page are skipped. */
 export const chrome = await (async () => {
   try {
-    const view = new Bun.WebView({ width: 100, height: 100, backend: { type: 'chrome', url: false } });
+    const view = new Bun.WebView({ width: 100, height: 100, backend });
     await view.navigate('about:blank');
     view.close();
     return true;
