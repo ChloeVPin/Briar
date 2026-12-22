@@ -8,3 +8,4 @@ dist
 .claude/settings.local.json
 .snapshots
 .vercel
+film/work
