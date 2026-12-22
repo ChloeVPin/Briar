@@ -14,13 +14,15 @@ const address =
 export const site = {
   name: 'Briar',
   tagline: 'Base UI, lightly finished.',
-  description: `The ${components.length} components of Base UI, with the same parts and props, finished by one stylesheet built only from conventions that have already lasted.`,
+  description: `A React component library: the ${components.length} components of Base UI ${briar.dependencies['@base-ui/react']}, with the same parts and props, finished by one stylesheet.`,
   url: address.replace(/\/+$/, ''),
   /** The name the library is imported by. Provisional until it is published. */
   package: briar.name,
   version: briar.version,
   /** The Base UI release Briar mirrors, read from the library's own dependency. */
   baseUi: briar.dependencies['@base-ui/react'],
+  /** Where the source is. Until the package is on npm, this is also how you get it. */
+  repository: 'https://github.com/ChloeVPin/Briar',
   /** Who made it, and where to find her. */
   author: { handle: '@chloevalesquez', url: 'https://x.com/chloevalesquez' },
 } as const;

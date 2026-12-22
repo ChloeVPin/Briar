@@ -2,10 +2,9 @@ import Link from 'next/link';
 import { components } from '@/content/components';
 import { design, examples, guides } from '@/content/navigation';
 import { site } from '@/content/site';
-import { Finder } from './finder';
+import { FinishButton, MenuButton, SearchButton } from './header-tools';
 import { Mark } from './mark';
 import { Nav } from './nav';
-import { SiteMenu } from './site-menu';
 import { ThemeToggle } from './theme-toggle';
 
 export function Header() {
@@ -19,11 +18,12 @@ export function Header() {
           <Mark />
           {site.name}
         </Link>
-        <Nav />
+        <Nav repository={site.repository} />
         <div className="header-tools">
-          <Finder />
+          <SearchButton />
+          <FinishButton />
           <ThemeToggle />
-          <SiteMenu />
+          <MenuButton />
         </div>
       </div>
     </header>
@@ -60,25 +60,27 @@ export function Footer() {
             its repository and is not on npm yet.
           </p>
         </div>
-        {columns.map((column) => (
-          <nav key={column.title} aria-label={column.title}>
-            <h2>{column.title}</h2>
-            <ul>
-              {column.places.map((place) => (
-                <li key={place.href}>
-                  {/* The text files are not pages, so they are plain links and are not routed. */}
-                  {place.href.includes('.') ? (
-                    <a href={place.href}>{place.label}</a>
-                  ) : (
-                    <Link href={place.href} prefetch={false}>
-                      {place.label}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
+        <nav aria-label="Footer">
+          {columns.map((column) => (
+            <div key={column.title}>
+              <h2>{column.title}</h2>
+              <ul>
+                {column.places.map((place) => (
+                  <li key={place.href}>
+                    {/* The text files are not pages, so they are plain links and are not routed. */}
+                    {place.href.includes('.') ? (
+                      <a href={place.href}>{place.label}</a>
+                    ) : (
+                      <Link href={place.href} prefetch={false}>
+                        {place.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
       </div>
       <div className="wrap footer-row">
         <span>
@@ -86,19 +88,10 @@ export function Footer() {
           <a href="https://allo.joshpuckett.me">Allo</a> by Josh Puckett. Default icons from{' '}
           <a href="https://iconmcp.com">IconMCP</a>.
         </span>
-        <span>
-          <a href={site.author.url} rel="me">
-            {site.author.handle}
-          </a>
-          {' · '}
-          <Link href="/docs/accessibility" prefetch={false}>
-            Accessibility
-          </Link>
-          {' · '}
-          <Link href="/docs/brand" prefetch={false}>
-            Brand
-          </Link>
-        </span>
+        <a href={site.repository}>GitHub</a>
+        <a href={site.author.url} rel="me">
+          {site.author.handle}
+        </a>
       </div>
     </footer>
   );

@@ -24,11 +24,14 @@ section number) and `research/base-ui-1.9.0.md` (B).
    *Radix Themes starts at 0.97 with 5px of travel; starting from scale 0 breaks the
    sense that the surface is a solid object. (M3) Base UI supplies the origin as
    `--transform-origin`. (B2)*
-4. **Leave faster than you came, and leave in place.** Exits are a short fade with no
-   travel.
+4. **What makes an entrance leaves faster than it came, and in place.** Exits are a short
+   fade with no travel. A drawer is the exception: it goes back the way it came.
    *Published systems run exits at half to two-thirds of the entrance: Radix Themes
    dialogs 200 in, 100 out; Material 225 in, 195 out. (M2)*
-5. **The keyboard gets no motion.**
+5. **The keyboard gets no motion where Base UI says that it was the keyboard**: a menu, a
+   popover or a tooltip opens and closes in one frame. Select, combobox, autocomplete and
+   navigation menu open in one frame and fade on Escape. Dialogs, drawers, toasts, panels
+   and switches move as they do for a pointer. (H11)
    *Expert guidance (M4), and Base UI already marks keyboard opens and dismissals
    with `data-instant` on Menu. (B, verified in `MenuRoot.tsx`)*
 6. **Everything can be interrupted.** CSS transitions on `data-starting-style` and
@@ -50,8 +53,9 @@ section number) and `research/base-ui-1.9.0.md` (B).
 
 ## 2. Timing
 
-Entrance curve: `cubic-bezier(0.2, 0.8, 0.2, 1)`. Exits: `ease-in` on opacity.
-Backdrops: linear.
+Entrance curve: `--briar-ease-out`, `cubic-bezier(0.23, 1, 0.32, 1)`. It also carries the
+fade of a popover and a dialog on the way out. Every other fade, and backdrops: linear.
+Internal motion: `ease` for the highlight, `ease-in-out` for the rest.
 
 | Surface | Enter | Exit | Travel | Range the research supports |
 | --- | --- | --- | --- | --- |
@@ -59,7 +63,7 @@ Backdrops: linear.
 | Menu item highlight | 0 ms | 0 ms | none | 0 ms (M4) |
 | Focus ring | 0 ms | 0 ms | none | |
 | Menu, context menu, select, combobox list | 0 ms | 100 ms fade | none | open 0 ms, close fade 100 to 150 ms (M4) |
-| Chosen menu item | blink: 60 ms off, 60 ms on | | none | sequence corroborated, durations not documented (M4) |
+| Chosen menu item (not built, H12) | blink: 60 ms off, 60 ms on | | none | sequence corroborated, durations not documented (M4) |
 | Popover, preview card | 150 ms | 100 ms | scale 0.97 → 1 from the anchor. Exit: none | 100 to 150 in, 0 to 100 out (M2) |
 | Tooltip, first | 600 ms wait, then 120 ms fade | 80 ms | none | wait 500 to 700 ms (M4) |
 | Tooltip, next within 400 ms | 0 ms | 0 ms | none | 0 to 100 ms, no animation (M4, M9) |
@@ -98,7 +102,7 @@ popup in both directions, 150 ms for backdrops, and `transition: none` under
 | Pointer down on trigger | Trigger sinks and stays down. Menu is there, complete | 0 ms |
 | Open | Left edges meet, 4px apart. Trigger text and item text share a vertical line | |
 | Pointer over an item | Highlight moves with it | 0 ms |
-| Item chosen | Its highlight switches off, then on | 60 ms + 60 ms |
+| Item chosen (not built, H12) | Its highlight switches off, then on | 60 ms + 60 ms |
 | Leaving | Menu fades in place. Trigger has already risen | 100 ms |
 | By keyboard | Identical, first item highlighted, and no fade on close | 0 ms |
 
@@ -143,11 +147,12 @@ Exit animations need no extra work. Base UI keeps a closing popup mounted until
   handler) and the popup's fade delayed by 120 ms only in that case:
   `.Popup:has([data-briar-chosen])[data-ending-style] { transition-delay: 120ms }`.
   Not yet prototyped against Base UI itself.
-- **Reduced motion.** Briar wraps every transform in
-  `@media (prefers-reduced-motion: no-preference)`, and uses a near-zero duration
-  rather than `none` where code waits on a transition ending (M5).
-- **Coverage of `data-instant`.** Verified in source for Menu only. Popover, Select,
-  Combobox and Dialog list their own values in the reference and need the same check.
+- **Reduced motion.** Every distance and every duration of a movement is multiplied by
+  `--briar-travel`, which `prefers-reduced-motion: reduce` sets to 0. Fades are not.
+- **Coverage of `data-instant`.** Watched frame by frame with real keys: Menu, Menubar,
+  Popover and Tooltip say when it was the keyboard. Select, Combobox, Autocomplete and
+  Navigation Menu do not on Escape. Dialog, Drawer, Toast, Switch and the panels have
+  nothing to go by.
 
 ## 6. Internal motion
 
@@ -166,7 +171,8 @@ root or on any subtree.
   was ignored: the durations were worked out once, on the root.)
 - State changes at once. `data-highlighted`, focus and ARIA are never delayed; only the
   painted block moves.
-- Under reduced motion, and on devices that cannot hover, nothing travels.
+- Under reduced motion nothing travels. On a device that cannot hover the highlight does
+  not either; the line under a tab and the navigation popup do.
 - Built as one block per popup moved by `translate` (H23); the combobox and
   autocomplete lists use the same block. Still to build: toggle group thumb, radio
   group.

@@ -1,0 +1,148 @@
+/*
+ * Plates: a component to a tray, drawn at its real size with the library's own classes.
+ * A plate is a picture. It is one link, and nothing in it takes focus or a press.
+ */
+
+.plates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 1.75rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  min-inline-size: 0;
+  border-radius: var(--site-corner);
+  outline-offset: 4px;
+  /* So that the whole ring is on the screen when the keyboard brings a plate up. */
+  scroll-margin-block: 0.5rem;
+  text-decoration: none;
+}
+
+.plate-tray {
+  /* Rows and headings grow for a finger. Nothing here is pressed, so they keep the size they are drawn at. */
+  --briar-item-h: 1.5rem;
+  --briar-hit: 1.5rem;
+
+  position: relative;
+  display: grid;
+  /* A drawing wider than its tray runs off both sides alike. */
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  box-sizing: border-box;
+  block-size: 12.5rem;
+  padding: 1.25rem;
+  overflow: clip;
+  border-radius: var(--site-corner);
+  background-color: var(--site-tray);
+  color: var(--briar-ink);
+  font: var(--type-tiny);
+  line-height: 1.1875rem;
+  pointer-events: none;
+  user-select: none;
+
+  @media (hover: hover) and (pointer: fine) {
+    .plate:hover & {
+      background-color: color-mix(in srgb, var(--briar-ink) 7%, var(--briar-page));
+    }
+  }
+
+  .plate:active & {
+    background-color: color-mix(in srgb, var(--briar-ink) 10%, var(--briar-page));
+  }
+
+  /* A field's text grows for a finger too, so that a phone does not zoom in on it. */
+  .briar-input {
+    font-size: var(--briar-font);
+  }
+
+  /* There is no room in a tray for the shadow of a dialog, which is made to fall on a page. */
+  .briar-dialog-popup {
+    box-shadow: var(--briar-shadow-popup);
+  }
+}
+
+.plate-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font: var(--type-small);
+
+  strong {
+    font-weight: 540;
+  }
+
+  small {
+    font: var(--type-tiny);
+    color: var(--briar-ink-2);
+  }
+}
+
+/* On a phone they are a contact sheet: two to a row, and smaller than life. Both sizes keep
+   a label on whole pixels in its button. */
+@media (max-width: 39.99rem) {
+  .plates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+  }
+
+  .plate-tray {
+    zoom: 0.625;
+  }
+
+  .plate-name {
+    display: grid;
+    gap: 0;
+  }
+}
+
+@media (max-width: 22.99rem) {
+  .plate-tray {
+    zoom: 0.5;
+  }
+}
+
+/* ── The page that lists them ──────────────────────────────────────────── */
+
+.index {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* On the columns of the plates: the field is as wide as one of them. */
+.index-filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  align-items: center;
+  column-gap: 1rem;
+
+  /* The browser's own cross is blue, whatever the accent is. */
+  ::-webkit-search-cancel-button {
+    filter: grayscale(1);
+  }
+
+  [role='status'] {
+    font: var(--type-tiny);
+    color: var(--briar-ink-2);
+    font-variant-numeric: tabular-nums;
+
+    @media (max-width: 39.99rem) {
+      &:not(:empty) {
+        padding-block-start: 0.5rem;
+      }
+    }
+  }
+}
+
+.index-empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding-block: 1rem;
+}

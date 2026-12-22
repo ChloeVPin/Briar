@@ -7,13 +7,12 @@
   "type": "module",
   "sideEffects": ["**/*.css"],
   "exports": {
-    ".": "./src/index.ts",
+    ".": { "types": "./types/index.d.ts", "default": "./src/index.ts" },
     "./styles.css": "./src/styles/index.css",
     "./icons": "./src/icons/index.tsx",
-    "./*": "./src/*/index.ts"
+    "./*": { "types": "./types/*.d.ts", "default": "./src/*/index.ts" }
   },
   "scripts": {
-    "generate": "bun run scripts/generate.ts",
     "stability": "bun run scripts/stability.ts",
     "contrast": "bun run scripts/contrast.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"

@@ -1,21 +1,37 @@
 'use client';
 
-import { Form } from '@briar-ui/react/form';
-import { Field } from '@briar-ui/react/field';
+import { useState } from 'react';
 import { Button } from '@briar-ui/react/button';
+import { Field } from '@briar-ui/react/field';
+import { Form } from '@briar-ui/react/form';
+
+const check = (pages: unknown) =>
+  Number(pages) % 4 ? 'Use a multiple of four.' : null;
 
 export default function FormDemo() {
+  const [sent, setSent] = useState(false);
+
   return (
-    <Form style={{ inlineSize: '16rem' }} onFormSubmit={() => {}}>
-      <Field.Root name="email" style={{ inlineSize: '100%' }}>
-        <Field.Label>Email</Field.Label>
-        <Field.Control type="email" required placeholder="you@example.com" style={{ inlineSize: '100%' }} />
-        <Field.Error match="valueMissing">Enter your email address.</Field.Error>
-        <Field.Error match="typeMismatch">That is not a full address.</Field.Error>
+    <Form
+      onFormSubmit={() => setSent(true)}
+      style={{ display: 'grid', width: 'min(18rem, 100%)' }}
+    >
+      <Field.Root name="issue">
+        <Field.Label>Issue</Field.Label>
+        <Field.Control required defaultValue="Autumn" style={{ width: '100%' }} />
+        <Field.Error match="valueMissing">Say which issue it is.</Field.Error>
       </Field.Root>
-      <Button type="submit" variant="primary">
-        Subscribe
-      </Button>
+      <Field.Root name="pages" validate={check}>
+        <Field.Label>Pages</Field.Label>
+        <Field.Control defaultValue="62" style={{ width: '100%' }} />
+        <Field.Error />
+      </Field.Root>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <Button type="submit" variant="primary">
+          Send to print
+        </Button>
+        <span role="status">{sent && 'Copies arrive on Friday.'}</span>
+      </div>
     </Form>
   );
 }

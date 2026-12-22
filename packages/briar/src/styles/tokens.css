@@ -21,8 +21,8 @@
     /* Corner radius of a control. Every other radius is derived from it. */
     --briar-radius: 6px;
 
-    /* 1: a container's radius follows what it holds (inner + gap), so corners nest.
-       0: one radius everywhere. */
+    /* 1: a container's radius is what it holds plus the gap, so corners nest.
+       0: a container takes the radius of what it holds. */
     --briar-concentric: 1;
 
     /* Selection, checked state, primary action, focus ring. */
@@ -92,19 +92,19 @@
     /* ── Motion ────────────────────────────────────────────────────────── */
 
     --briar-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --briar-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
     /* 1: surfaces may travel. Reduced motion sets it to 0 and keeps the fades. */
     --briar-travel: 1;
 
     /* ── Focus ─────────────────────────────────────────────────────────── */
 
-    --briar-focus: var(--briar-accent);
     --briar-focus-width: 2px;
     --briar-focus-offset: 2px;
-    /* The band between a control and its ring. With the ring it makes two tones, so
-       focus shows on any background. */
-    --briar-focus-gap: var(--briar-page);
+    /* Two more have no value here, and fall back where they are used, so that each follows
+       an accent or a page colour set further in:
+       --briar-focus      the ring; the accent
+       --briar-focus-gap  the band between a control and its ring; the page. The two tones
+                          show on any background. */
 
     /* Smallest area that responds to a press. */
     --briar-hit: 1.5rem;
@@ -130,10 +130,10 @@
 
     /* A smaller part takes a proportionally smaller radius: 5 / 6 / 7px at 24 / 28 / 32. */
     --briar-radius-sm: round(nearest, calc(var(--briar-radius) * 6 / 7), 1px);
-    --briar-radius-lg: round(nearest, calc(var(--briar-radius) * 8 / 7), 1px);
     --briar-radius-control: round(nearest, calc(var(--briar-radius) * var(--briar-radius-scale)), 1px);
     --briar-radius-item: var(--briar-radius-sm); /* 24px rows */
-    --briar-radius-mark: round(nearest, calc(var(--briar-radius) * 4 / 7), 1px); /* 16px boxes */
+    /* 16px boxes. A checkbox any rounder is taken for a radio. */
+    --briar-radius-mark: min(round(nearest, calc(var(--briar-radius) * 4 / 7), 1px), 5px);
 
     /* Concentric: an outer radius is the inner one plus the gap between them (padding
        and border). The second term keeps a square theme square. */
@@ -208,7 +208,7 @@
       --briar-edge: light-dark(#868686, #707070);
       --briar-edge-strong: light-dark(#6f6f6f, #8c8c8c);
       --briar-well-edge: light-dark(#666666, #909090);
-      --briar-float-edge: light-dark(rgb(0 0 0 / 0.4), rgb(255 255 255 / 0.4));
+      --briar-float-edge: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.4));
       --briar-rule: light-dark(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.25));
       --briar-ink-2: light-dark(#3b3b3b, #c8c8c8);
       --briar-ink-3: light-dark(#525252, #afafaf);

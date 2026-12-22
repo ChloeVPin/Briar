@@ -4,56 +4,41 @@ import { useState } from 'react';
 import { Button } from '@briar-ui/react/button';
 import { Dialog } from '@briar-ui/react/dialog';
 import { Field } from '@briar-ui/react/field';
+import { Form } from '@briar-ui/react/form';
 
 export default function DialogDemo() {
-  const [name, setName] = useState('Field notes');
-  const [draft, setDraft] = useState(name);
   const [open, setOpen] = useState(false);
+  const [name, setName] = useState('Spring');
+
+  const rename = (values: { name: string }) => {
+    setName(values.name.trim() || name);
+    setOpen(false);
+  };
 
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={(next) => {
-        if (next) setDraft(name);
-        setOpen(next);
-      }}
-    >
-      <span role="status" style={{ maxWidth: '100%', overflowWrap: 'anywhere' }}>
-        {name}
-      </span>
-      <Dialog.Trigger>Rename…</Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Backdrop />
-        <Dialog.Popup>
-          <Dialog.Title>Rename project</Dialog.Title>
-          <Dialog.Description>Choose the name shown in the preview.</Dialog.Description>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!draft.trim()) return;
-              setName(draft.trim());
-              setOpen(false);
-            }}
-          >
-            <Field.Root style={{ marginBlockStart: '0.75rem' }}>
-              <Field.Label>Name</Field.Label>
-              <Field.Control
-                required
-                maxLength={80}
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                style={{ inlineSize: '100%' }}
-              />
-            </Field.Root>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginBlockStart: '1rem' }}>
-              <Dialog.Close type="button">Cancel</Dialog.Close>
-              <Button type="submit" disabled={!draft.trim()} variant="primary">
-                Rename
-              </Button>
-            </div>
-          </form>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+      <img src="/earth-studies/delta-thumb.webp" alt="" width={100} height={64} />
+      <strong style={{ overflowWrap: 'anywhere' }}>{name}</strong>
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Trigger>Rename…</Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Backdrop />
+          <Dialog.Popup>
+            <Dialog.Title>Rename issue</Dialog.Title>
+            <Form onFormSubmit={rename} style={{ display: 'grid' }}>
+              <Field.Root name="name" style={{ display: 'grid' }}>
+                <Field.Control defaultValue={name} maxLength={24} aria-label="Name" />
+              </Field.Root>
+              <div style={{ display: 'flex', justifyContent: 'end', gap: 8 }}>
+                <Dialog.Close>Cancel</Dialog.Close>
+                <Button type="submit" variant="primary">
+                  Rename
+                </Button>
+              </div>
+            </Form>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </div>
   );
 }

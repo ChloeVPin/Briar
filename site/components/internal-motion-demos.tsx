@@ -12,21 +12,20 @@ function token(on: boolean) {
   return { '--briar-internal-motion': on ? 1 : 0 } as React.CSSProperties;
 }
 
-/** The same demo twice: once as Briar ships, once with internal motion on. */
-export function Pair({ hint, children }: { hint: string; children: (on: boolean) => React.ReactNode }) {
+/** The same demo twice: once as Briar ships, once with internal motion on. `touch` is what to do without a pointer that hovers. */
+export function Pair({ hint, touch, children }: { hint: string; touch?: string; children: (on: boolean) => React.ReactNode }) {
   return (
-    <figure className="pair">
-      <div className="pair-sides">
-        <div className="pair-side">
-          <div className="pair-label">Off</div>
-          <div className="pair-stage">{children(false)}</div>
+    <figure className="off-on">
+      {[false, true].map((on) => (
+        <div key={String(on)} className="tray" role="group" aria-label={on ? 'On' : 'Off'}>
+          <strong>{on ? 'On' : 'Off'}</strong>
+          <div className="off-on-stage">{children(on)}</div>
         </div>
-        <div className="pair-side">
-          <div className="pair-label">On</div>
-          <div className="pair-stage">{children(true)}</div>
-        </div>
-      </div>
-      <figcaption>{hint}</figcaption>
+      ))}
+      <figcaption>
+        <span className={touch && 'if-hover'}>{hint}</span>
+        {touch ? <span className="if-touch">{touch}</span> : null}
+      </figcaption>
     </figure>
   );
 }
@@ -38,9 +37,9 @@ export function Pair({ hint, children }: { hint: string; children: (on: boolean)
 export function SlowMotion() {
   const [slow, setSlow] = React.useState(false);
   React.useEffect(() => {
+    if (!slow) return;
     const root = document.documentElement;
-    if (slow) root.style.setProperty('--briar-motion', '4');
-    else root.style.removeProperty('--briar-motion');
+    root.style.setProperty('--briar-motion', '4');
     return () => {
       root.style.removeProperty('--briar-motion');
     };
@@ -60,7 +59,10 @@ const actions = ['Rename', 'Duplicate', 'Move', 'Share', 'Archive', 'Delete'];
 
 export function MenuPair() {
   return (
-    <Pair hint="Open both, then run the pointer down each list. Arrow keys never travel in either.">
+    <Pair
+      hint="Open one and run the pointer down the list, then do the same in the other. Moved with the arrow keys, the highlight jumps in both."
+      touch="This one is for a mouse or a trackpad: a finger highlights no rows."
+    >
       {(on) => (
         <Menu.Root>
           <Menu.Trigger>
@@ -68,7 +70,7 @@ export function MenuPair() {
             <ChevronDownIcon />
           </Menu.Trigger>
           <Menu.Portal>
-            {/* A popup is portaled out of the page, so the switch goes on its positioner. */}
+            {/* A popup is portalled out of the page, so the switch goes on its positioner. */}
             <Menu.Positioner style={token(on)}>
               <Menu.Popup>
                 {actions.map((action) => (
@@ -112,9 +114,9 @@ const sections = [
 
 export function NavigationPair() {
   return (
-    <Pair hint="Point at one title, then slide along to the next.">
+    <Pair hint="Point at one title, then slide along to the next." touch="Tap one title, then the next.">
       {(on) => (
-        <NavigationMenu.Root>
+        <NavigationMenu.Root aria-label={`Example, internal motion ${on ? 'on' : 'off'}`}>
           <NavigationMenu.List>
             {sections.map((section) => (
               <NavigationMenu.Item key={section.title}>

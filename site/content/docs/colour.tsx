@@ -34,8 +34,8 @@ const changed = (result: Results[number]) => {
 export const colour: Doc = {
   ...page('colour'),
   description:
-    'Briar’s colours are sixteen tokens with no hue in the neutrals. Each pair that carries information holds a measured contrast in both schemes, checked on every build.',
-  lede: 'Sixteen tokens, in a light and a dark scheme. The neutrals have no hue. Every pair that carries information holds a contrast that is measured, and checked on every build.',
+    'Briar’s colours are twenty tokens with no hue in the neutrals. Each pair that carries information holds a measured contrast in both schemes, checked by a lint.',
+  lede: 'Twenty tokens, in a light and a dark scheme. The neutrals have no hue. Every pair that carries information holds a contrast that is measured, and checked by a lint.',
   blocks: [
     h2('tokens', 'The tokens'),
     live(
@@ -46,15 +46,17 @@ export const colour: Doc = {
         ...roleRows.map((row) => `| \`--briar-${row.token}\` | ${row.light.written} | ${row.dark.written} | ${row.use} |`),
       ].join('\n'),
     ),
-    p('A button and a field have different edges on purpose. A button is identified by its label, so its border is reinforcement. A field is identified by its boundary, so its border reaches 3:1 on its own. That is also what one light from above predicts: the lip of a well is its darkest line.'),
+    p('A button and a field have different edges on purpose. A button is identified by its label, so its border is reinforcement. A field is identified by its boundary, so its border reaches 3:1 on its own. That is also what one light from above predicts: in the light scheme the lip of a well is its darkest line.'),
 
     h2('contrast', 'What each pair holds'),
     p('Text is held to 4.5:1. An edge or a fill that is the only thing identifying a control, and the focus ring, are held to 3:1. The figures are worked out from the stylesheet with the WCAG 2 formula and are not rounded up.'),
     table(['What it is', 'Pair', 'Light', 'Dark', 'Needs'], rows(measured, (result) => result.needs > 1)),
-    p('The same arithmetic runs as a lint, `bun run --cwd packages/briar contrast`, and fails the build if a pair falls short. It found one: in the dark scheme a field inside a dialog had an edge at 2.83:1, and the token was moved.'),
+    p('The same arithmetic runs as a lint, which fails if a pair falls short.'),
+    code('bash', 'bun run --cwd packages/briar contrast'),
+    p('It found one: in the dark scheme a field inside a dialog had an edge at 2.82:1, and the token was moved.'),
 
     h2('accent', 'Changing the accent'),
-    p('One token colours selection, the checked state, the default action and the focus ring. A solid fill with contrasting text has meant "selected" since inverse video, and the colour has been the user’s to choose since at least 1992. Blue is the default because it has been the default for thirty years.'),
+    p('One token colours selection, the checked state, the primary button and the focus ring. A solid fill with contrasting text has meant “selected” since inverse video, and the colour has been the user’s to choose since at least 1992. Blue is the default because it has been the default for thirty years.'),
     code(
       'css',
       `
@@ -78,7 +80,7 @@ export const colour: Doc = {
       'css',
       `
 :root {
-  --briar-page: light-dark(#f4f2ee, #171614);
+  --briar-page: light-dark(#f5f3ef, #171614);
   --briar-raised: light-dark(#ffffff, #2f2d2a);
   --briar-float: light-dark(#ffffff, #252320);
 }
@@ -86,7 +88,7 @@ export const colour: Doc = {
     ),
 
     h2('dark', 'The dark scheme'),
-    p('In the dark scheme raised parts are lighter than the page and wells are darker than it, so posture survives without any shadow. Shadows under floating parts take about four times the opacity to register. A pressed face is a tint laid over the face, 7% in the light scheme and 40% in the dark, because a dark face starts close to the page.'),
+    p('In the dark scheme raised parts are lighter than the page and wells are darker than it, so posture survives without any shadow. Shadows under floating parts take three to five times the opacity to register. A pressed face is a tint laid over the face, 7% in the light scheme and 40% in the dark, because a dark face starts close to the page.'),
     p('Colours follow the standard `color-scheme` property. [Light and dark](/docs/tokens#scheme) says how to force one.'),
 
     h2('more', 'More contrast'),
@@ -94,13 +96,13 @@ export const colour: Doc = {
     table(['What it is', 'Pair', 'Light', 'Dark', 'Needs'], rows(measuredMore, changed)),
 
     h2('forced', 'Forced colours'),
-    p('In forced colours the system replaces every colour, removes every shadow and drops every gradient. Briar leaves it to. Each part has a real border for the system to paint, and state that was carried by a fill takes a system colour.'),
+    p('In forced colours the system replaces every colour, removes every shadow and drops every gradient. Briar lets it. Each part has a real border for the system to paint, and state that was carried by a fill takes a system colour.'),
     table(
       ['What', 'System colour'],
       [
         ['The edge of every raised, recessed and floating part', '`ButtonBorder`'],
         ['A disabled part, its label and its edge', '`GrayText`'],
-        ['The default action, a pressed toggle, an open trigger, a checked box, a slider’s filled length', '`Highlight`, with `HighlightText` on it'],
+        ['The primary button, a pressed toggle, an open trigger, a checked box, a slider’s filled length', '`Highlight`, with `HighlightText` on it'],
         ['The focus ring', '`Highlight`'],
       ],
     ),

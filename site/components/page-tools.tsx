@@ -18,7 +18,9 @@ export function PageTools({ path }: { path: string }) {
           return response.text();
         }}
       />
-      <a href={href}>Markdown</a>
+      <a href={href} aria-label="This page as Markdown">
+        Markdown
+      </a>
     </p>
   );
 }

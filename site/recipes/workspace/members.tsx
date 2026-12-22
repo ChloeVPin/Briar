@@ -1,68 +1,121 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Avatar } from '@briar-ui/react/avatar';
 import { Button } from '@briar-ui/react/button';
 import { Field } from '@briar-ui/react/field';
+import { Form } from '@briar-ui/react/form';
 import { Select } from '@briar-ui/react/select';
-import { PlusIcon } from '@briar-ui/react/icons';
 import styles from './workspace.module.css';
 
-const initialMembers = [
-  { name: 'Ada Martin', email: 'ada@example.com', role: 'Owner' },
-  { name: 'Kit Howard', email: 'kit@example.com', role: 'Editor' },
-  { name: 'Nora Ellis', email: 'nora@example.com', role: 'Viewer' },
+/**
+ * Someone who has only been invited is an address, with no name or picture yet. `corner` is
+ * the part of a picture that is shown: at this size a whole landscape is a smudge.
+ */
+type Person = { email: string; role: string; name?: string; picture?: string; corner?: string };
+
+const team: Person[] = [
+  { name: 'Ada Park', email: 'ada@example.com', role: 'Owner', picture: '/earth-studies/delta-thumb.webp', corner: '100% 0' },
+  { name: 'Noor Haddad', email: 'noor@example.com', role: 'Editor', picture: '/earth-studies/dunes-thumb.webp', corner: '0 100%' },
+  { name: 'Iris Lam', email: 'iris@example.com', role: 'Viewer', picture: '/earth-studies/fans-thumb.webp', corner: '100% 0' },
 ];
 
 const roles = ['Editor', 'Viewer'].map((role) => ({ value: role, label: role }));
 
 export default function Members() {
-  const [members, setMembers] = useState(initialMembers);
+  const [people, setPeople] = useState(team);
   const [email, setEmail] = useState('');
-  const [feedback, setFeedback] = useState('');
-  const [duplicate, setDuplicate] = useState(false);
+  const [added, setAdded] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+
+  const address = email.trim().toLowerCase();
+
+  function add() {
+    setPeople((list) => [...list, { email: address, role: 'Viewer' }]);
+    setAdded(address);
+    setEmail('');
+    // Ready for the next one.
+    input.current?.focus();
+  }
 
   return (
-    <section aria-label="Project members" className={styles.card}>
-      <h2>Project members</h2>
-      <p className={styles.subtitle}>Manage access to Fieldwork.</p>
-      <ul className={styles.members}>
-        {members.map((member, index) => (
-          <li key={member.email}>
-            <Avatar.Root aria-hidden="true" className={styles.avatar} data-tone={index % 3}>
-              <Avatar.Fallback>
-                {member.name
-                  .split(' ')
-                  .slice(0, 2)
-                  .map((part) => part.charAt(0).toUpperCase())
-                  .join('')}
+    <section className={`briar-floating ${styles.panel}`} aria-labelledby="members-title">
+      <h2 id="members-title" className={styles.title}>
+        Share Fieldwork
+      </h2>
+
+      {/* Checked on leaving the field and on Add, so nobody is corrected while they type. */}
+      <Form className={styles.invite} validationMode="onBlur" onFormSubmit={add}>
+        <Field.Root
+          name="email"
+          className={styles.field}
+          validate={() => {
+            const known = people.find((person) => person.email === address);
+            return known ? `${known.name ?? known.email} is already here.` : null;
+          }}
+        >
+          <Field.Label>Add by email</Field.Label>
+          <div className={styles.entry}>
+            <Field.Control
+              ref={input}
+              type="email"
+              maxLength={254}
+              autoComplete="off"
+              placeholder="name@example.com"
+              value={email}
+              onValueChange={(value) => {
+                setEmail(value);
+                setAdded('');
+              }}
+            />
+            <Button type="submit" disabled={!address}>
+              Add
+            </Button>
+          </div>
+          <div className={styles.answer} role="status">
+            <Field.Error match="typeMismatch">That is not a full address.</Field.Error>
+            <Field.Error match="customError" />
+            <p>{added && `${added} can view.`}</p>
+          </div>
+        </Field.Root>
+      </Form>
+
+      <ul className={styles.people} aria-label="People">
+        {people.map((person) => (
+          <li key={person.email}>
+            <Avatar.Root data-size="lg">
+              <Avatar.Image
+                className={styles.picture}
+                src={person.picture}
+                alt=""
+                style={{ objectPosition: person.corner, transformOrigin: person.corner }}
+              />
+              {/* Shown for someone with no picture. The delay keeps it from flashing before one. */}
+              <Avatar.Fallback delay={person.picture ? 600 : 0} aria-hidden="true">
+                {(person.name ?? person.email)[0].toUpperCase()}
               </Avatar.Fallback>
             </Avatar.Root>
-            <span className={styles.identity}>
-              <strong>{member.name}</strong>
-              <small>{member.email}</small>
+            <span className={styles.who}>
+              <strong>{person.name ?? person.email}</strong>
+              <small>{person.name ? person.email : 'Invited'}</small>
             </span>
-            {member.role === 'Owner' ? (
+            {person.role === 'Owner' ? (
               <span className={styles.owner}>Owner</span>
             ) : (
               <Select.Root
                 items={roles}
-                value={member.role}
+                value={person.role}
                 onValueChange={(role) => {
-                  if (!role) return;
-                  setMembers((list) =>
-                    list.map((item) => (item.email === member.email ? { ...item, role } : item)),
-                  );
-                  setFeedback(`${member.name} is now a ${role.toLowerCase()}.`);
+                  if (role) setPeople((list) => list.map((item) => (item === person ? { ...item, role } : item)));
                 }}
               >
-                <Select.Trigger aria-label={`Role for ${member.email}`}>
+                <Select.Trigger className={styles.role} aria-label={`Role of ${person.name ?? person.email}`}>
                   <Select.Value />
                   <Select.Icon />
                 </Select.Trigger>
                 <Select.Portal>
                   <Select.Positioner>
-                    <Select.Popup>
+                    <Select.Popup aria-label="Role">
                       {roles.map((role) => (
                         <Select.Item key={role.value} value={role.value}>
                           <Select.ItemIndicator />
@@ -77,47 +130,6 @@ export default function Members() {
           </li>
         ))}
       </ul>
-      <form
-        className={styles.add}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const address = email.trim().toLowerCase();
-          if (members.some((item) => item.email === address)) {
-            setDuplicate(true);
-            setFeedback('This person is already a member.');
-            return;
-          }
-          setMembers((list) => [...list, { name: address.split('@')[0], email: address, role: 'Viewer' }]);
-          setEmail('');
-          setFeedback(`Added ${address} to this preview.`);
-        }}
-      >
-        <Field.Root>
-          <Field.Label>Add a member</Field.Label>
-          <div className={styles.inputRow}>
-            <Field.Control
-              type="email"
-              required
-              placeholder="name@example.com"
-              value={email}
-              maxLength={254}
-              aria-invalid={duplicate || undefined}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setDuplicate(false);
-                setFeedback('');
-              }}
-            />
-            <Button type="submit">
-              <PlusIcon />
-              Add
-            </Button>
-          </div>
-        </Field.Root>
-      </form>
-      <p role="status" className={styles.feedback}>
-        {feedback}
-      </p>
     </section>
   );
 }

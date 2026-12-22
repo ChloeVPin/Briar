@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { getApi, type ApiEntry } from '@/content/api';
-import { components, getComponent, importName, internalMotion, type ComponentDoc } from '@/content/components';
-import type { Block, Doc } from '@/content/doc';
+import { getApi, type Api, type ApiEntry } from '@/content/api';
+import { components, getComponent, importName, type Component } from '@/content/components';
+import { code, live, type Block, type Page } from '@/content/doc';
 import { docs, getDoc } from '@/content/docs';
+import { componentDoc } from '@/content/docs/component';
 import { absolute, site } from '@/content/site';
 
 /**
@@ -12,11 +13,15 @@ import { absolute, site } from '@/content/site';
  * disagree.
  */
 
-/** A link inside the site, as a whole address. A page of the docs is linked by its Markdown. */
+/**
+ * A link inside the site, as a whole address. A page of the docs is linked by its Markdown,
+ * where a heading has no id, so the anchor is left off.
+ */
 function address(href: string) {
   const [route, hash] = href.split('#');
   const file = /\.\w+$/.test(route);
-  return absolute(route.startsWith('/docs/') && !file ? `${route}.md` : route) + (hash ? `#${hash}` : '');
+  if (route.startsWith('/docs/') && !file) return absolute(`${route}.md`);
+  return absolute(route) + (hash ? `#${hash}` : '');
 }
 
 const links = (text: string) => text.replace(/\]\((\/[^)\s]*)\)/g, (_, href: string) => `](${address(href)})`);
@@ -54,7 +59,7 @@ async function block(piece: Block): Promise<string | null> {
 
 const join = (pieces: (string | null | undefined | false | 0)[]) => `${pieces.filter(Boolean).join('\n\n')}\n`;
 
-export async function docMarkdown(doc: Doc) {
+async function docMarkdown(doc: Page) {
   return join([`# ${doc.heading ?? doc.title}`, links(doc.lede), ...(await Promise.all(doc.blocks.map(block)))]);
 }
 
@@ -65,44 +70,40 @@ const entries = (title: string, first: string, list: ApiEntry[]) =>
     list.map((entry) => [`\`${entry.name}\``, entry.type ? `${entry.description} \`${entry.type}\`` : entry.description]),
   )}`;
 
-export async function componentMarkdown(component: ComponentDoc) {
-  const name = importName(component);
-  const api = getApi(component.base, name);
-  const source = await readFile(path.join(process.cwd(), 'demos', `${component.slug}.tsx`), 'utf8');
-  return join([
-    `# ${component.name}`,
-    component.summary,
-    `Posture: ${component.posture.toLowerCase()}. Mirrors \`@base-ui/react/${component.base}\` ${site.baseUi}: the same parts and props.`,
-    '## Example',
-    fence('tsx', source),
-    '## Anatomy',
-    fence('tsx', api?.anatomy ?? `import { ${name} } from '${site.package}/${component.base}';`),
-    '## What Briar decides',
-    component.notes.map((note) => `- ${note}`).join('\n'),
-    internalMotion[component.slug] &&
-      `## Internal motion\n\nOff by default. With \`--briar-internal-motion: 1\`: ${internalMotion[component.slug]} [See it off and on](${address('/docs/internal-motion')}).`,
-    component.additions &&
-      `## Beyond Base UI\n\nEverything here is optional. Whatever you pass yourself wins.\n\n${component.additions.map((addition) => `- ${addition}`).join('\n')}`,
-    api?.parts.length &&
-      `## API reference\n\nBase UI ${site.baseUi}’s own reference, read from the installed package. [The same component on base-ui.com](https://base-ui.com/react/components/${component.base})`,
-    ...(api?.parts ?? []).flatMap((part) => [
+const referenceMarkdown = (api: Api) =>
+  join(
+    api.parts.flatMap((part) => [
       `### ${part.name}`,
       part.description,
       part.props.length &&
         tableOf(
           ['Prop', 'Type', 'Default', 'Description'],
-          part.props.map((prop) => [prop.name, `\`${prop.type}\``, prop.default ? `\`${prop.default}\`` : '', prop.description]),
+          part.props.map((prop) => [
+            `\`${prop.name}\``,
+            prop.type ? `\`${prop.type}\`` : '',
+            prop.required ? 'Required' : prop.default ? `\`${prop.default}\`` : '',
+            prop.description,
+          ]),
         ),
       entries('Data attributes', 'Attribute', part.attributes),
       entries('CSS variables', 'Variable', part.variables),
     ]),
-  ]);
+  ).trim();
+
+async function componentMarkdown(component: Component) {
+  const { slug, summary, posture } = component;
+  const api = getApi(slug, importName(component));
+  const doc = componentDoc(component, api, {
+    example: code('tsx', await readFile(path.join(process.cwd(), 'demos', `${slug}.tsx`), 'utf8')),
+    reference: live(null, referenceMarkdown(api)),
+  });
+  return docMarkdown({ ...doc, lede: `${summary} Posture: ${posture.toLowerCase()}.` });
 }
 
-export function componentIndexMarkdown() {
+function componentIndexMarkdown() {
   return join([
     '# Components',
-    `All ${components.length} entry points of Base UI ${site.baseUi}. Each page has a working example with its source, what Briar decides for that component, and the reference for every part.`,
+    `All ${components.length} components of Base UI ${site.baseUi}. Each page has a working example with its source, what Briar decides for that component, and the reference for every part.`,
     tableOf(
       ['Component', 'What it is', 'Posture'],
       components.map((component) => [`[${component.name}](/docs/components/${component.slug})`, component.summary, component.posture]),

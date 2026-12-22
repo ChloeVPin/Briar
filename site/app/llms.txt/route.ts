@@ -15,7 +15,7 @@ export function GET() {
     `# ${site.name}`,
     `> A React component library with the same components, parts and props as Base UI ${site.baseUi}, finished by one stylesheet built only from interface conventions that have already lasted.`,
     [
-      `- The package is \`${site.package}\`. It is a pre-release that runs from its repository and is not on npm.`,
+      `- The package is \`${site.package}\`. It is a pre-release that runs from its repository, ${site.repository}, and is not on npm.`,
       `- Every import mirrors Base UI: \`import { Dialog } from '${site.package}/dialog'\` in place of \`@base-ui/react/dialog\`. The stylesheet is \`${site.package}/styles.css\`.`,
       '- Styling is plain CSS in one cascade layer, controlled by custom properties named `--briar-*`. There is no Tailwind and no CSS-in-JS.',
       '- Every page below is Markdown. The same page for people is at the same address without `.md`.',

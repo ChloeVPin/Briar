@@ -1,6 +1,7 @@
-import { MenuPair, NavigationPair, SlowMotion, TabsPair } from '@/components/internal-motion-demos';
-import { components, internalMotion as places } from '../components';
+import { MenuPair, NavigationPair, SlowMotion, TabsPair } from '@/components/live';
+import { components } from '../components';
 import { code, h2, live, p, table, ul, type Doc } from '../doc';
+import { notes } from '../notes';
 import { page } from './pages';
 
 export const internalMotion: Doc = {
@@ -28,9 +29,11 @@ export const internalMotion: Doc = {
     h2('where', 'Everywhere it applies'),
     table(
       ['Component', 'With the switch on'],
-      components
-        .filter((component) => component.slug in places)
-        .map((component) => [`[${component.name}](/docs/components/${component.slug})`, places[component.slug]]),
+      components.flatMap(({ slug, name }) => {
+        const { motion } = notes[slug];
+        // A sentence on the component's own page. A cell of a table has no full stop.
+        return motion ? [[`[${name}](/docs/components/${slug})`, motion.replace(/\.$/, '')]] : [];
+      }),
     ),
     p('Nothing else changes. Buttons, fields, checkboxes, switches, sliders, dialogs, popovers, tooltips, drawers and toasts behave the same with the switch on or off. Toggle Group and Radio Group do not have internal motion yet.'),
 
@@ -38,9 +41,9 @@ export const internalMotion: Doc = {
     ul(
       'The first highlight. It appears on the row, because there is nowhere for it to have come from.',
       'A highlight returning after the pointer left the list.',
-      'Anything moved by the arrow keys. The keyboard gets no motion.',
+      'A highlight moved by the arrow keys. The line under a tab does travel, however the tab was chosen.',
       'State. The row is highlighted and announced at once; only the painted block is late.',
-      'Anything at all under `prefers-reduced-motion`, or on a device that cannot hover.',
+      'A highlight on a device that cannot hover, and anything at all under `prefers-reduced-motion`.',
     ),
 
     h2('on', 'Turning it on'),
@@ -58,11 +61,11 @@ export const internalMotion: Doc = {
 }
 `,
     ),
-    p('A popup is portaled out of your markup, so a rule on `.settings` does not reach it. To switch one popup, put the token on its positioner:'),
+    p('A popup is portalled out of your markup, so a rule on `.settings` does not reach it. To switch one popup, put the token on its positioner:'),
     code(
       'tsx',
       `
-<Menu.Positioner style={{ '--briar-internal-motion': 1 }}>
+<Menu.Positioner style={{ '--briar-internal-motion': 1 } as React.CSSProperties}>
   <Menu.Popup>…</Menu.Popup>
 </Menu.Positioner>
 `,

@@ -1,23 +1,36 @@
 'use client';
 
-import { CheckboxGroup } from '@briar-ui/react/checkbox-group';
 import { Checkbox } from '@briar-ui/react/checkbox';
+import { CheckboxGroup } from '@briar-ui/react/checkbox-group';
 
-const channels = [
-  { value: 'email', label: 'Email' },
-  { value: 'push', label: 'Push notifications' },
-  { value: 'digest', label: 'Weekly digest' },
+const issues = [
+  { name: 'Spring', subject: 'Rivers' },
+  { name: 'Summer', subject: 'High ground' },
+  { name: 'Autumn', subject: 'Woodland' },
+  { name: 'Winter', subject: 'The coast' },
 ];
 
 export default function CheckboxGroupDemo() {
   return (
-    <CheckboxGroup defaultValue={['email']} aria-label="Notify me by">
-      {channels.map((channel) => (
-        <label key={channel.value} style={{ display: 'flex', gap: '0.5rem', fontSize: 'var(--briar-font)', lineHeight: '1.1875rem' }}>
-          <Checkbox.Root value={channel.value}>
+    <CheckboxGroup
+      aria-label="Issues to send"
+      allValues={issues.map((issue) => issue.name)}
+      defaultValue={['Spring', 'Summer']}
+      style={{ alignItems: 'stretch', width: '14rem' }}
+    >
+      <label style={{ display: 'flex', gap: 8 }}>
+        <Checkbox.Root parent>
+          <Checkbox.Indicator />
+        </Checkbox.Root>
+        <strong>The whole year</strong>
+      </label>
+      {issues.map(({ name, subject }) => (
+        <label key={name} style={{ display: 'flex', gap: 8, marginInlineStart: 24 }}>
+          <Checkbox.Root value={name}>
             <Checkbox.Indicator />
           </Checkbox.Root>
-          {channel.label}
+          {name}
+          <span style={{ marginInlineStart: 'auto' }}>{subject}</span>
         </label>
       ))}
     </CheckboxGroup>

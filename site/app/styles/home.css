@@ -1,0 +1,243 @@
+/* A petal squared off reaches past its place. It may run off the page, and not widen it. */
+.home {
+  overflow-x: clip;
+  padding-block-end: var(--site-section);
+}
+
+/* ── The first screen: a sentence, the rose and the knobs that shape it ─── */
+
+.hero {
+  display: grid;
+  gap: 2rem;
+  padding-block: 2.5rem 0;
+
+  @media (min-width: 64rem) {
+    grid-template-columns: minmax(0, 1fr) min(57%, 49rem, calc(100svh - var(--site-header) - 3rem));
+    align-items: center;
+    min-block-size: min(calc(100svh - var(--site-header)), 56rem);
+    padding-block: 0 1.5rem;
+  }
+}
+
+.hero-text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+
+  h1 {
+    margin-inline-start: -0.048em;
+    font: var(--type-display);
+    letter-spacing: var(--type-display-track);
+    text-wrap: initial;
+  }
+
+  > p {
+    max-inline-size: 27rem;
+    margin-block: 1.625rem 1.875rem;
+    font: var(--type-lede);
+    letter-spacing: var(--type-lede-track);
+    color: var(--briar-ink-2);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 64rem) {
+    padding-block-end: 3rem;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.hero-rose {
+  container-type: inline-size;
+  position: relative;
+
+  @media (max-width: 63.99rem) {
+    justify-self: center;
+    /* On a phone that lies on its side, no taller than what is left under the header. */
+    inline-size: min(100%, 36rem, max(18rem, 100svh - var(--site-header) - 2rem));
+  }
+
+  /* The mark stops short of its square. This brings the petal on the right to the edge of
+     the page's text, and the knobs after it by whole pixels, which keeps their lines sharp. */
+  @media (min-width: 64rem) {
+    .rose {
+      translate: 1.31%;
+    }
+
+    .hero-knobs {
+      translate: 9px;
+    }
+  }
+}
+
+/* A low strip across the foot of the rose, so that the whole mark is seen over it. */
+.hero-knobs {
+  box-sizing: border-box;
+  padding: 1rem 1.125rem;
+  border-radius: var(--briar-radius-dialog);
+
+  @container (max-width: 29.99rem) {
+    position: relative;
+    inline-size: min(100%, 17.5rem);
+    margin: -15% auto 0;
+  }
+
+  @container (min-width: 30rem) {
+    position: absolute;
+    /* High enough to cover the notch where two petals part. */
+    inset-block-end: 0.25rem;
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: 26rem;
+
+    .knobs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.875rem 1.75rem;
+    }
+
+    .knobs-label {
+      display: none;
+    }
+
+    .knobs-actions {
+      display: flex;
+      justify-content: flex-end;
+
+      .copy,
+      .briar-button {
+        inline-size: auto;
+      }
+    }
+  }
+
+  @container (min-width: 41.5rem) {
+    inline-size: 41.5rem;
+
+    .knobs {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto;
+      align-items: center;
+      gap: 1.5rem;
+    }
+  }
+}
+
+/* ── Sections ──────────────────────────────────────────────────────────── */
+
+.section {
+  display: grid;
+  gap: clamp(1.75rem, 1rem + 2vw, 2.75rem);
+  margin-block-start: var(--site-section);
+}
+
+:is(.section-head, .start) h2 {
+  margin-inline-start: -0.03em;
+  font: var(--type-section);
+  letter-spacing: var(--type-section-track);
+  text-wrap: balance;
+}
+
+.section-head {
+  display: grid;
+  gap: 0.75rem 1rem;
+  align-items: end;
+
+  p {
+    max-inline-size: 34rem;
+    color: var(--briar-ink-2);
+    text-wrap: pretty;
+  }
+
+  a {
+    white-space: nowrap;
+  }
+
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The four postures, one petal each, on the same columns as the plates. */
+.postures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.25rem;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1rem;
+
+    .disc {
+      inline-size: 88%;
+    }
+  }
+}
+
+.posture-kind {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+
+  h3 {
+    font: var(--type-label);
+    letter-spacing: var(--type-label-track);
+  }
+
+  p {
+    color: var(--briar-ink-2);
+  }
+
+  .posture-parts {
+    margin-block-start: 0.625rem;
+    font: var(--type-small);
+    line-height: 1.5rem;
+
+    @media (pointer: coarse) {
+      line-height: 2rem;
+    }
+
+    a {
+      color: var(--briar-ink-2);
+      text-decoration: none;
+
+      @media (pointer: coarse) {
+        padding-block: 0.4375rem;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--briar-ink);
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+}
+
+/* The way in: what it takes, and what a page that uses it looks like. */
+.start {
+  gap: 2rem 3rem;
+  align-items: start;
+
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  > div {
+    display: grid;
+    gap: 0.75rem;
+    min-inline-size: 0;
+  }
+
+  p {
+    max-inline-size: 28rem;
+    margin-block-end: 0.75rem;
+    color: var(--briar-ink-2);
+    text-wrap: pretty;
+  }
+}

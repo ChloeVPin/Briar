@@ -32,6 +32,13 @@ export const petalCentres = Array.from({ length: markGeometry.petals }, (_, inde
   polar(markGeometry.reach, -90 + (index * 360) / markGeometry.petals),
 );
 
+/** How far the petals reach from the middle of the eye: up, down, and to either side. */
+export const markReach = {
+  up: markGeometry.reach + markGeometry.petal,
+  down: markGeometry.reach * Math.cos(Math.PI / markGeometry.petals) + markGeometry.petal,
+  aside: markGeometry.reach * Math.sin((2 * Math.PI) / markGeometry.petals) + markGeometry.petal,
+};
+
 /**
  * The outline of the five circles taken together, then the eye. The petals run clockwise
  * and the eye runs the other way, so the default fill rule leaves the eye open.

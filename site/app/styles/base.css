@@ -1,0 +1,190 @@
+:root {
+  --site-font: 'Allo', 'Allo Rest', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --site-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* ── Type ──────────────────────────────────────────────────────────────── */
+
+  /* A whole `font` to each step. The letter spacing that goes with it is under the same
+     name with `-track`. Text sizes have line heights in whole pixels. */
+  --type-display: 540 clamp(2.75rem, 5.9vw, 5.5rem) / 0.98 var(--site-font);
+  --type-display-track: -0.045em;
+  --type-title: 540 clamp(2.25rem, 1.75rem + 1.9vw, 3.25rem) / 1.04 var(--site-font);
+  --type-title-track: -0.04em;
+  --type-section: 540 clamp(1.75rem, 1.45rem + 1.1vw, 2.375rem) / 1.12 var(--site-font);
+  --type-section-track: -0.032em;
+  --type-heading: 560 1.5rem / 2rem var(--site-font);
+  --type-heading-track: -0.022em;
+  --type-label: 580 1rem / 1.5rem var(--site-font);
+  --type-label-track: -0.008em;
+  --type-lede: 420 1.25rem / 1.875rem var(--site-font);
+  --type-lede-track: -0.012em;
+  --type-body: 420 1rem / 1.625rem var(--site-font);
+  --type-small: 420 0.875rem / 1.25rem var(--site-font);
+  --type-tiny: 420 0.8125rem / 1.25rem var(--site-font);
+  --type-code: 400 0.8125rem / 1.375rem var(--site-mono);
+
+  /* ── Space ─────────────────────────────────────────────────────────────── */
+
+  --site-gutter: 1.25rem;
+  --site-max: 84rem;
+  --site-header: 3.75rem;
+  /* Between the sections of the home page. */
+  --site-section: clamp(5rem, 3rem + 7vw, 10rem);
+
+  /* ── Surfaces ──────────────────────────────────────────────────────────── */
+
+  /* The tray a component is shown on: a step off the page, with no edge of its own. It is
+     as far as it can go with a field's edge still at 3:1 against it. */
+  --site-tray: color-mix(in srgb, var(--briar-ink) 4%, var(--briar-page));
+  /* Paper for code: what a field is filled with, so it is lighter than the page by day and
+     darker by night. */
+  --site-code: var(--briar-well);
+  /* The tint behind a hovered or current row: darker than its ground in the light, lighter
+     in the dark. */
+  --site-tint: color-mix(in srgb, var(--briar-ink) 7%, transparent);
+  /* The corner of a tray. It follows the radius knob, like everything else. */
+  --site-corner: calc(var(--briar-radius) * 2.5);
+
+  @media (min-width: 40rem) {
+    --site-gutter: 2rem;
+  }
+
+  @media (min-width: 64rem) {
+    --site-gutter: 2.5rem;
+  }
+}
+
+html {
+  background-color: var(--briar-page);
+  color: var(--briar-ink);
+  font: var(--type-body);
+  font-synthesis: none;
+  font-variation-settings: 'ROND' 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  /* An anchored heading stops below the sticky header. */
+  scroll-padding-block-start: calc(var(--site-header) + 1.5rem);
+  scrollbar-color: var(--briar-edge-strong) transparent;
+  transition: background-color calc(250ms * var(--briar-motion)) linear;
+}
+
+/* An open dialog takes the scrollbar away and leaves its gutter, which no backdrop reaches. It
+   is painted in the colour of the root, so that is dimmed as well, by as much as
+   `--briar-scrim` does it. The page's own colour is on `.root`. */
+html:has(.briar-backdrop-dim:not([data-ending-style])) {
+  background-color: light-dark(
+    color-mix(in srgb, black 25%, var(--briar-page)),
+    color-mix(in srgb, black 50%, var(--briar-page))
+  );
+}
+
+body {
+  margin: 0;
+  position: relative;
+}
+
+.root {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  background-color: var(--briar-page);
+}
+
+/* What a part has to know of the tray it stands on. The band inside a focus ring has its colour.
+   The two inks that are only just dark enough for the page are a little darker. */
+:is(.tray, .demo-stage, .plate-tray) {
+  --briar-focus-gap: var(--site-tray);
+
+  @media not all and (prefers-contrast: more) {
+    --briar-ink-3: light-dark(#696969, #8c8c8c);
+    --briar-danger-ink: light-dark(#c4322a, #f0776d);
+  }
+}
+
+::selection {
+  color: var(--briar-on-accent);
+  background-color: var(--briar-accent);
+}
+
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+
+h1 {
+  /* A large letter stands clear of the edge of its box. This brings most of them back to the
+     line that the text under them starts on. */
+  margin-inline-start: -0.03em;
+  font: var(--type-title);
+  letter-spacing: var(--type-title-track);
+  text-wrap: balance;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--site-mono);
+  font-variant-ligatures: none;
+}
+
+em {
+  font-family: 'Allo Oblique', var(--site-font);
+}
+
+/* Only bare links. A Briar control rendered as a link keeps Briar's own colours. The
+   ring has no width until the link is focused, as on the controls. */
+a:where(:not([class*='briar-'])) {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  /* 3:1 on the page: in running text it is all that says that this is a link. */
+  text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
+  border-radius: min(2px, var(--briar-radius));
+  outline: 0 solid var(--briar-focus, var(--briar-accent));
+  outline-offset: 2px;
+
+  &:focus-visible {
+    outline-width: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+/* The focus is put on these for whoever goes on from there. They are not controls. */
+:is(main, h2, h3, section):focus {
+  outline: 0;
+}
+
+.wrap {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--site-max);
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A list of places: no bullets, no underlines. */
+.plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

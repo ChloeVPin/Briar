@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import Link from 'next/link';
 import { Button } from '@briar-ui/react/button';
-import { Mark } from '@/components/mark';
+import { FallenRose } from '@/components/fallen-rose';
 
 export default function Failed({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
@@ -12,17 +11,21 @@ export default function Failed({ error, retry }: { error: unknown; retry: () => 
 
   return (
     <main id="content" tabIndex={-1} className="wrap lost">
-      <Mark />
-      <h1>This page did not load.</h1>
-      <p>Something went wrong while it was being drawn. Trying again is usually enough.</p>
-      <div className="lost-ways">
-        <Button variant="primary" onClick={() => retry()}>
-          Try again
-        </Button>
-        <Button nativeButton={false} render={<Link href="/" />}>
-          Home
-        </Button>
+      <div className="lost-text">
+        <h1>This page did not load.</h1>
+        <p>Trying again is usually enough.</p>
+        <div className="actions">
+          <Button variant="primary" size="lg" onClick={() => retry()}>
+            Try again
+          </Button>
+          {/* A whole request, not a route change: the router may be what failed, and from the
+              home page it would go nowhere. */}
+          <a href="/" className="briar-control briar-raised briar-button" data-size="lg">
+            Home
+          </a>
+        </div>
       </div>
+      <FallenRose />
     </main>
   );
 }

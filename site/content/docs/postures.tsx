@@ -1,4 +1,6 @@
-import { PostureBoard, ReliefScale } from '@/components/posture-specimens';
+import { PostureBoard, ReliefScale } from '@/components/live';
+import { Rose } from '@/components/rose';
+import { StateTable, states } from '@/components/state-table';
 import { components } from '../components';
 import { code, h2, live, p, table, ul, type Doc } from '../doc';
 import { page } from './pages';
@@ -12,52 +14,48 @@ const named = (posture: string) =>
 export const postures: Doc = {
   ...page('postures'),
   description:
-    'Every part of Briar is raised, recessed, floating or flush, lit by one light from above. A state is a move from one posture to another, never a decoration.',
-  lede: 'Every visible part sits in one of four positions relative to the page, under one light from straight above. That is the whole grammar. A state is a move from one position to another.',
+    'Every part of Briar is raised, recessed, floating or flush, lit by one light from above. Most states are a move from one posture to another.',
+  lede: 'Every visible part sits in one of four positions relative to the page, under one light from straight above. That is the whole grammar. Most states are a move from one position to another.',
   blocks: [
     live(
       <PostureBoard />,
-      'On the page, each posture is shown by working parts: buttons and a pressed toggle are raised; a field, a checkbox and a switch are recessed; a menu floats; tabs are flush.',
+      'On the page, the four are shown from the lowest to the highest, each by parts that take it. Recessed, below the page: a field, a checkbox and a switch. Flush, level with the page: tabs. Raised, on the page: buttons and a pair of toggles. Floating, above the page: a menu.',
     ),
 
     h2('four', 'The four'),
     table(
       ['Posture', 'Says', 'How it says it, most important first', 'Class'],
       [
-        ['Raised', 'Press me', 'A border. A face lighter than the page. The bottom edge darkest. A one-pixel shadow where it meets the page', '`briar-raised`'],
-        ['Recessed', 'Fill me', 'A border at 3:1 against the page. The top edge darkest. A shadow inside, from the top lip. The brightest floor', '`briar-recessed`'],
-        ['Floating', 'I am temporary', 'A hairline all round. A tight shadow and a wide one, both straight down', '`briar-floating`'],
+        ['Recessed', 'Fill me', 'A border at 3:1 against the page. In the light scheme, the top edge darkest. A shadow inside, from the top lip. A white floor, or in the dark scheme one darker than the page', '`briar-recessed`'],
         ['Flush', 'I am the page', 'No edge treatment. Type and hairline rules only', 'none'],
+        ['Raised', 'Press me', 'A border. A face lighter than the page. The bottom edge darkest. A one-pixel shadow where it meets the page', '`briar-raised`'],
+        ['Floating', 'I am temporary', 'A hairline all round. A tight shadow and a wide one, both straight down', '`briar-floating`'],
       ],
-    ),
-    ul(
-      `**Raised.** ${named('Raised')}.`,
-      `**Recessed.** ${named('Recessed')}.`,
-      `**Floating.** ${named('Floating')}.`,
-      `**Flush.** ${named('Flush')}.`,
     ),
     p('Each component is filed under what its main part says. Most are made of several: a select is a raised trigger and a floating list, a slider is a recessed track with a raised thumb.'),
+    ul(
+      `**Recessed.** ${named('Recessed')}.`,
+      `**Flush.** ${named('Flush')}.`,
+      `**Raised.** ${named('Raised')}.`,
+      `**Floating.** ${named('Floating')}.`,
+    ),
 
     h2('state', 'State is a change of posture'),
-    p('This is the rule that keeps the system small. No state gets a decoration of its own, and none changes the size of anything.'),
-    table(
-      ['State', 'What happens', 'How Base UI marks it'],
+    p('This is the rule that keeps the system small. Two of the states below are exceptions: focus adds a ring, and an error colours the edge. No state changes the size of anything.'),
+    live(
+      <StateTable />,
       [
-        ['Pressed', 'A raised part sinks one pixel, loses the shadow under it, and its face darkens', '`:active`'],
-        ['On', 'The pressed state, kept', '`data-pressed`'],
-        ['Popup open', 'The trigger stays pressed for as long as its popup is open', '`data-popup-open`'],
-        ['Checked', 'The well is filled with the accent and becomes raised', '`data-checked`'],
-        ['Disabled', 'The part loses its posture and lies flush, in the colour of the page', '`data-disabled`'],
-        ['Focused by the keyboard', 'A two-pixel ring in the accent, two pixels off the edge', '`:focus-visible`'],
-        ['Invalid', 'The edge takes the danger colour. The posture does not change', '`data-invalid`'],
-      ],
+        '| State | What happens | How Base UI marks it |',
+        '| --- | --- | --- |',
+        ...states.map((state) => `| ${state.name} | ${state.happens} | ${state.mark} |`),
+      ].join('\n'),
     ),
 
     h2('relief', 'Relief is one number'),
-    p('`--briar-relief` runs from 0 to 1 and multiplies the shading, and only the shading. Borders, fills and sizes do not depend on it. Each cell below sets it on itself.'),
+    p('`--briar-relief` runs from 0 to 1 and multiplies the shading, and only the shading. Borders, fills and sizes do not depend on it. Each column below sets it on itself.'),
     live(
-      <ReliefScale />,
-      'On the page, the same button, field, checkboxes, switch and slider are drawn at relief 0, 0.2, 0.5 and 1.',
+      <ReliefScale rose={<Rose />} />,
+      'On the page, the mark and the same buttons, field, checkboxes, switch and slider are drawn at relief 0, 0.2, 0.5 and 1.',
     ),
     ul(
       'At 0 Briar is a flat library with nothing missing: every boundary is a border and every state a fill.',
@@ -75,14 +73,17 @@ export const postures: Doc = {
   Export
 </a>
 
-<div className="briar-floating" style={{ padding: 12, borderRadius: 'var(--briar-radius-popup)' }}>
+<div
+  className="briar-floating"
+  style={{ padding: 12, borderRadius: 'var(--briar-radius-popup)' }}
+>
   A panel of your own, with the edge and the shadow of a popup.
 </div>
 `,
     ),
 
     h2('light', 'One light'),
-    p('Light comes from straight above the screen. Never from a corner, never from the pointer, never animated. Every highlight is on a top edge and every shadow falls straight down. There are three heights and no more: on the page, floating, and modal.'),
+    p('Light comes from straight above the screen. Never from a corner, never from the pointer, never animated. Every highlight is on a top edge and every shadow falls straight down. There are three heights and no more: on the page, floating, and modal. A tooltip floats too, with a smaller shadow.'),
     table(
       ['Part', 'Shadow, light scheme'],
       [

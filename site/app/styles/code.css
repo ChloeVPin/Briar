@@ -1,0 +1,190 @@
+/* A file, or a few lines of one: a sheet of paper with nothing round it. */
+.source,
+.code-plain {
+  --briar-focus-gap: var(--site-code);
+  min-inline-size: 0;
+  border-radius: var(--site-corner);
+  background-color: var(--site-code);
+
+  /* A keyboard can stop on the lines, to scroll them. The ring goes round the whole sheet. */
+  &:has(pre:focus-visible) {
+    outline: 2px solid var(--briar-focus, var(--briar-accent));
+    outline-offset: -2px;
+  }
+}
+
+.code {
+  position: relative;
+  min-inline-size: 0;
+
+  pre {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    outline: 0;
+    font: var(--type-code);
+  }
+
+  /* What each kind of word is written in: Kanagawa's lotus in the light and its dragon in the
+     dark, a pair drawn together, and the two quietest that Shiki has. Where one of theirs is
+     under 4.5:1 on the paper, this is the nearest that is not, or one of their own. */
+  pre,
+  pre span {
+    color: var(--_word);
+  }
+
+  pre {
+    --_word: light-dark(#545464, #c5c9c5);
+  }
+
+  .mark {
+    --_word: light-dark(#716e61, #9e9b93);
+  }
+
+  .sign {
+    --_word: light-dark(#77713f, #c4b28a);
+  }
+
+  .keyword {
+    --_word: light-dark(#624c83, #8992a7);
+  }
+
+  .type {
+    --_word: light-dark(#597b75, #8ea4a2);
+  }
+
+  .call {
+    --_word: light-dark(#4d699b, #8ba4b0);
+  }
+
+  .string {
+    --_word: light-dark(#647d43, #8a9a7b);
+  }
+
+  .number {
+    --_word: light-dark(#b15977, #a292a3);
+  }
+
+  .comment {
+    --_word: light-dark(#716e61, #7e887e);
+  }
+}
+
+.code-plain {
+  pre {
+    padding-inline-end: 3.5rem;
+  }
+
+  /* Level with the first line, and as far from the edge as the text is. It has paper of its
+     own as far as the edge, so a long line goes under it instead of through it. */
+  > .copy {
+    position: absolute;
+    inset-block-start: 0.9375rem;
+    inset-inline-end: 1rem;
+    border-radius: var(--briar-radius);
+    background-color: var(--site-code);
+    box-shadow:
+      0 0 0 0.25rem var(--site-code),
+      0.75rem 0 0 0.25rem var(--site-code);
+  }
+}
+
+.source {
+  container-type: inline-size;
+}
+
+/* A name is never cut: where there is no room for the buttons beside it, they go below. */
+.code-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.625rem 1rem 0.625rem 1.25rem;
+  font: var(--type-tiny);
+  color: var(--briar-ink-2);
+
+  /* The file's name is code. The buttons beside it are not. */
+  > span:first-child {
+    font: var(--type-code);
+    overflow-wrap: anywhere;
+  }
+
+  + div .code pre {
+    padding-block-start: 0.25rem;
+  }
+
+  /* While a long file is open its name and its buttons stay with the reader. */
+  .source[data-open] > & {
+    position: sticky;
+    inset-block-start: var(--site-header);
+    z-index: 1;
+    border-radius: inherit;
+    background-color: inherit;
+
+    @media (max-height: 30rem) {
+      position: static;
+    }
+  }
+}
+
+.code-tools {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+/* On a narrow sheet the longest names need this room more. */
+.code-unit {
+  @container (max-width: 22rem) {
+    display: none;
+  }
+}
+
+/* A long file is cut after its sixteenth line until it is asked for. The last four thin out,
+   which says there is more. */
+.code-clip:not([data-open]) pre {
+  box-sizing: border-box;
+  max-block-size: calc(0.25rem + 16lh);
+  padding-block-end: 0;
+  overflow-y: hidden;
+  mask-image: linear-gradient(to bottom, black calc(100% - 4lh), rgb(0 0 0 / 0.45) calc(100% - 2lh), transparent);
+
+  /* Without a script nothing could open it. */
+  @media (scripting: none) {
+    max-block-size: none;
+    mask-image: none;
+  }
+}
+
+.copy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Shown only when a copy fails. It sits before the button and takes no room, so
+   nothing moves when it appears. */
+.copy-note {
+  position: absolute;
+  inset-inline-end: calc(100% + 0.25rem);
+  z-index: 1;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--briar-edge);
+  border-radius: var(--briar-radius);
+  background-color: var(--briar-raised);
+  font: var(--type-tiny);
+  color: var(--briar-ink);
+  white-space: nowrap;
+}
+
+/* A word of code in a sentence. */
+.article :where(p, li, dd) code {
+  padding: 0.125rem 0.3125rem;
+  border-radius: min(4px, var(--briar-radius));
+  background-color: color-mix(in srgb, var(--briar-ink) 6%, transparent);
+  font-size: 0.875em;
+}

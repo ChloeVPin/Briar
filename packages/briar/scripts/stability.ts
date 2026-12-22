@@ -11,6 +11,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { rules } from './lib/css';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'styles');
 
@@ -27,8 +28,10 @@ const SAFE = new Set([
   'background-origin',
   'background-clip',
   'border-color',
-  'outline-color',
   // An outline never takes part in layout, whatever its width.
+  'outline',
+  'outline-color',
+  'outline-offset',
   'outline-width',
   'box-shadow',
   'opacity',
@@ -59,6 +62,11 @@ const EXEMPT: Array<{ selector: RegExp; property: string; why: string }> = [
     why: 'depends on which rows exist, not on a state the user changes',
   },
   {
+    selector: / »&:where\(\[data-invalid/,
+    property: 'border-style',
+    why: 'solid to dashed, at the same width',
+  },
+  {
     selector: /briar-progress-indicator/,
     property: 'inline-size',
     why: 'the segment of an indeterminate bar, inside a track of fixed size that clips it',
@@ -75,65 +83,25 @@ const EXEMPT: Array<{ selector: RegExp; property: string; why: string }> = [
   },
 ];
 
-interface Rule {
-  selector: string;
-  declarations: Array<[string, string]>;
-  file: string;
+/** What a rule for a state sets that could change layout. `state` rules are counted, so none is passed over in silence. */
+export function shifts(css: string) {
+  const state = rules(css).filter((rule) => STATE.test(rule.selector));
+  const problems = state.flatMap(({ selector, declarations }) =>
+    declarations
+      .filter(([property]) => !property.startsWith('--') && !SAFE.has(property))
+      .filter(([property]) => !EXEMPT.some((entry) => entry.property === property && entry.selector.test(selector)))
+      .map(([property]) => `"${selector}" sets ${property}`),
+  );
+  return { checked: state.length, problems };
 }
 
-function parse(css: string, file: string): Rule[] {
-  const rules: Rule[] = [];
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  const stack: string[] = [];
-  let buffer = '';
-  let depth = 0;
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i]!;
-    if (char === '{') {
-      stack.push(buffer.trim());
-      buffer = '';
-      depth++;
-    } else if (char === '}') {
-      const selector = stack.pop() ?? '';
-      if (selector && !selector.startsWith('@')) {
-        const declarations = buffer
-          .split(';')
-          .map((part) => part.trim())
-          .filter(Boolean)
-          .map((part) => {
-            const colon = part.indexOf(':');
-            return [part.slice(0, colon).trim(), part.slice(colon + 1).trim()] as [string, string];
-          });
-        rules.push({ selector: selector.replace(/\s+/g, ' '), declarations, file });
-      }
-      buffer = '';
-      depth--;
-    } else {
-      buffer += char;
-    }
+if (import.meta.main) {
+  const files = readdirSync(dir).filter((name) => name.endsWith('.css'));
+  const { checked, problems } = shifts(files.map((file) => readFileSync(join(dir, file), 'utf8')).join('\n'));
+  if (problems.length) {
+    console.error(`Stability lint failed. ${problems.length} state rule(s) can change layout:\n`);
+    for (const problem of problems) console.error(`  ${problem}`);
+    process.exit(1);
   }
-  if (depth !== 0) throw new Error(`Unbalanced braces in ${file}`);
-  return rules;
+  console.log(`Stability lint passed: ${checked} state-dependent rules, none can change layout.`);
 }
-
-const problems: string[] = [];
-let checked = 0;
-
-for (const file of readdirSync(dir).filter((name) => name.endsWith('.css'))) {
-  for (const rule of parse(readFileSync(join(dir, file), 'utf8'), file)) {
-    if (!STATE.test(rule.selector)) continue;
-    checked++;
-    for (const [property] of rule.declarations) {
-      if (property.startsWith('--') || SAFE.has(property)) continue;
-      if (EXEMPT.some((entry) => entry.property === property && entry.selector.test(rule.selector))) continue;
-      problems.push(`${file}: "${rule.selector}" sets ${property}`);
-    }
-  }
-}
-
-if (problems.length) {
-  console.error(`Stability lint failed. ${problems.length} state rule(s) can change layout:\n`);
-  for (const problem of problems) console.error(`  ${problem}`);
-  process.exit(1);
-}
-console.log(`Stability lint passed: ${checked} state-dependent rules, none can change layout.`);

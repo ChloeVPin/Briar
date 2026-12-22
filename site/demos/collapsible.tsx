@@ -2,19 +2,34 @@
 
 import { Collapsible } from '@briar-ui/react/collapsible';
 
+const contents = [
+  { title: 'Letters', page: 4 },
+  { title: 'Dry stone walls', page: 12 },
+  { title: 'Above the tree line', page: 28 },
+  { title: 'Index', page: 62 },
+];
+
 export default function CollapsibleDemo() {
   return (
-    <Collapsible.Root style={{ inlineSize: '16rem' }}>
-      <Collapsible.Trigger>Recovery codes</Collapsible.Trigger>
-      <Collapsible.Panel>
-        <div style={{ fontVariantNumeric: 'tabular-nums', paddingBlockEnd: '0.25rem' }}>
-          4821 9930
-          <br />
-          7715 0264
-          <br />
-          3098 5512
+    <div style={{ display: 'grid', gap: 12, width: 'min(18rem, 100%)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <img src="/earth-studies/delta-thumb.webp" alt="" width={125} height={80} />
+        <div>
+          <strong>Spring</strong>
+          <div>Rivers, 64 pages</div>
         </div>
-      </Collapsible.Panel>
-    </Collapsible.Root>
+      </div>
+      <Collapsible.Root defaultOpen>
+        <Collapsible.Trigger>In this issue</Collapsible.Trigger>
+        <Collapsible.Panel>
+          {contents.map(({ title, page }) => (
+            <div key={title} style={{ display: 'flex' }}>
+              <span style={{ flex: 1 }}>{title}</span>
+              {page}
+            </div>
+          ))}
+        </Collapsible.Panel>
+      </Collapsible.Root>
+    </div>
   );
 }

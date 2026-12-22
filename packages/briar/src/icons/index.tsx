@@ -6,10 +6,12 @@
  * joins). IconMCP has no versions, so this file is a snapshot. See LICENSES/.
  *
  * Briar draws them at 1.5px instead of IconMCP's 1.25px: at 16px next to 13px text,
- * 1.5px is the weight that matches the text's stems, and 1.25px is the floor.
+ * 1.5px is the weight that matches the text's stems, and 1.25px is the floor. The dots
+ * of IconMCP are filled circles, 1.1px across. Here they are strokes like the rest.
  *
- * These are defaults, not a requirement: every Briar part that shows an icon takes
- * children, and whatever you pass replaces the default.
+ * These are defaults, not a requirement. Most parts that show an icon take children, and
+ * what you pass replaces it. The triggers of Accordion, Collapsible and a submenu keep
+ * their chevron, which is hidden with CSS.
  */
 import * as React from 'react';
 
@@ -126,20 +128,14 @@ export const SunIcon = createIcon(
   </>,
 );
 export const MoonIcon = createIcon('MoonIcon', <path d="M13.5 9.5 A5.75 5.75 0 1 1 6.5 2.5 A5 5 0 0 0 13.5 9.5 Z" />);
-export const MoreHorizontalIcon = createIcon(
-  'MoreHorizontalIcon',
-  <>
-    <circle cx="3.25" cy="8" r="0.55" fill="currentColor" stroke="none" />
-    <circle cx="8" cy="8" r="0.55" fill="currentColor" stroke="none" />
-    <circle cx="12.75" cy="8" r="0.55" fill="currentColor" stroke="none" />
-  </>,
-);
+// A dot is a stroke with next to no length, which makes it as thick as the lines beside it.
+export const MoreHorizontalIcon = createIcon('MoreHorizontalIcon', <path d="M3.25 8h0.01M8 8h0.01M12.75 8h0.01" />);
 export const InfoIcon = createIcon(
   'InfoIcon',
   <>
     <circle cx="8" cy="8" r="6" />
     <line x1="8" y1="7.25" x2="8" y2="11" />
-    <circle cx="8" cy="4.85" r="0.55" fill="currentColor" stroke="none" />
+    <path d="M8 4.85h0.01" />
   </>,
 );
 export const CommandIcon = createIcon(

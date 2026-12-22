@@ -28,12 +28,13 @@ with a single OS release.
 dropping button borders was the most criticised change in iOS 7, and weak signifiers
 measurably slow people down.
 
-**So** every interactive part has a real 1px border at rest. Where the edge is the
-only thing identifying the control (a field, an unchecked checkbox, a switch track)
+**So** every raised or recessed part has a real 1px border. On a quiet button (`ghost`,
+for toolbars and menubars) it is clear until forced colours paint it. Where the edge is
+the only thing identifying the control (a field, an unchecked checkbox, a switch track)
 it reaches 3:1 against its surroundings.
 
-**Rules out** borderless buttons, text-only actions that look like labels, and
-controls separated from the page by shadow alone.
+**Rules out** borderless buttons outside a bar of them, text-only actions that look like
+labels, and controls separated from the page by shadow alone.
 
 ### 3. One light, from above
 
@@ -122,13 +123,12 @@ that frequent and keyboard-initiated actions should not animate, and because exi
 are shorter than entrances in every system that distinguishes them.
 
 **So** menus, lists and highlights appear in one frame. Dialogs and popovers may make
-a short entrance from where they were asked for. Everything leaves faster than it
-came and leaves in place. Nothing bounces. Under reduced motion, travel goes and
-fades stay.
+a short entrance from where they were asked for. They leave faster than they came, in
+place. Nothing bounces. Under reduced motion, travel goes and fades stay.
 
-**Rules out** animation on anything used many times a session, motion on keyboard
-actions, springs with overshoot, and anything over 300 ms that is not following a
-finger.
+**Rules out** animation on anything used many times a session, a fade on a menu the
+keyboard closed (H11 says where that stops), springs with overshoot, and any entrance
+over 350 ms.
 
 ---
 

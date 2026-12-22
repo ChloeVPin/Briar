@@ -1,12 +1,24 @@
-import { code, h2, p, table, ul, type Doc } from '../doc';
+import { MotionBoard } from '@/components/live';
+import { code, h2, live, p, table, ul, type Doc } from '../doc';
 import { page } from './pages';
+
+/** The board, timed by the table under it, so that the two cannot disagree. */
+function Board() {
+  const { head, rows } = motion.blocks.find((block) => block.kind === 'table')!;
+  return <MotionBoard head={head} rows={rows} />;
+}
 
 export const motion: Doc = {
   ...page('motion'),
   description:
-    'How often something happens decides whether it moves. Menus appear in one frame, dialogs make a short entrance, and everything leaves faster than it came.',
+    'How often something happens decides whether it moves. Menus appear in one frame, dialogs make a short entrance, and what makes an entrance leaves faster than it came.',
   lede: 'How often something happens decides whether it moves. What you use constantly appears in one frame. What interrupts may make a short entrance.',
   blocks: [
+    live(
+      <Board />,
+      'On the page, a button, a menu, a popover and a dialog can be tried here, each with its timing from the table below.',
+    ),
+
     h2('base', 'Base motion'),
     p('This is part of every component and needs nothing from you.'),
     table(
@@ -18,7 +30,7 @@ export const motion: Doc = {
         ['Popover, preview card', '150 ms, from 97% at its anchor', '100 ms fade'],
         ['Tooltip', '600 ms wait, 120 ms fade', '80 ms fade'],
         ['Tooltip, the next one within 400 ms', '0 ms', '0 ms'],
-        ['Dialog', '200 ms, rising 8px', '140 ms fade'],
+        ['Dialog', '200 ms, from 98%, rising 8px', '140 ms fade'],
         ['Dialog backdrop', '250 ms', '200 ms'],
         ['Drawer', '350 ms, or the finger', '250 ms, scaled by the speed of the release'],
         ['Toast', '300 ms rise and fade', '150 ms fade in place'],
@@ -28,14 +40,14 @@ export const motion: Doc = {
     ),
     ul(
       'Input is never eased. A press, a highlight and a focus ring land in the same frame as the input.',
-      'Exits are faster than entrances and happen in place. Nothing travels on the way out.',
-      'The keyboard gets no motion. A menu closed with Escape skips even its fade.',
+      'What makes an entrance leaves faster than it came, and fades where it stands. A drawer is the exception: it goes back the way it came.',
+      'A menu, a popover or a tooltip that the keyboard opens or closes does so in one frame, without even its fade. Everything else moves as it does for a pointer.',
       'Nothing bounces, and nothing being dragged has a transition on it.',
       'Under `prefers-reduced-motion` all travel is removed. The short fades stay, because they are not motion.',
     ),
 
     h2('why', 'Where the numbers come from'),
-    p('Each duration sits inside the range that published systems and platform guidance agree on once surfaces are sorted by kind.'),
+    p('These are the ranges that published systems and platform guidance agree on, once surfaces are sorted by kind. Popovers, tooltips, dialogs, drawers and toasts sit inside them. A press and a menu come at once. A button coming back up, at 120 ms, and a switch, at 160 ms, take longer.'),
     table(
       ['Surface', 'In', 'Out'],
       [
@@ -55,7 +67,7 @@ export const motion: Doc = {
 
     h2('internal', 'Internal motion'),
     p('Internal motion is movement inside a component that follows you: a menu highlight that slides from the row you left to the row you are on, or a tab indicator that travels to the tab you chose. It is additive and off by default.'),
-    p('[The internal motion guide](/docs/internal-motion) shows every place it applies, off and on side by side.'),
+    p('[The internal motion guide](/docs/internal-motion) shows every place it applies, off and on.'),
 
     h2('off', 'Turning motion off'),
     code(

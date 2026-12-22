@@ -156,13 +156,19 @@ travelling.
 - **Would change our mind.** Instant menus feeling abrupt next to animated popovers
   in a real layout. Then both move to a 100 ms fade with no scale.
 
-### H11 · The keyboard gets no motion
+### H11 · The keyboard gets no motion, where that can be known
 
 - **Evidence.** Base UI already encodes this for Menu: a keyboard click sets
   `data-instant="click"`, a dismissal sets `data-instant="dismiss"`
   (`packages/react/src/menu/root/MenuRoot.tsx`, v1.9.0), and the docs demos answer
   with `transition: none`.
-- **Would change our mind.** Nothing found so far.
+- **Since.** Measured with real keys, on every component. It holds for Menu, Menubar,
+  Popover and Tooltip. Select, Combobox, Autocomplete and Navigation Menu open at once and
+  fade for 100 ms on Escape. Dialogs, drawers, toasts, panels and switches move as for a
+  pointer, because nothing in Base UI's state says which it was. The site said "the
+  keyboard gets no motion" without the exceptions, and now names them.
+- **Would change our mind.** Base UI marking those too. The stylesheet already answers to
+  `data-instant` wherever it appears.
 
 ### H12 · A chosen menu item is acknowledged before the menu leaves
 
@@ -243,6 +249,8 @@ container's radius is what it holds plus the gap: a menu is 5 + 4 (padding) + 1 
   (Octicons, Atlassian, Polaris). IconMCP's own default is 1.25px, so Briar draws its
   glyphs heavier than their source. Icon to label gap is 4px at 24 and 28px, 8px at
   32px (Primer, Radix). (`research/icon-rules.md`.)
+- **Dots are strokes too.** IconMCP fills its dots, so they did not grow with the lines:
+  1.1px across in Info and More, under the floor. They are now as thick as the rest.
 - **Would change our mind.** Seeing 1.5px read as heavy beside Allo at weight 420.
 
 ### H20 · Marks sit in a leading column
@@ -342,7 +350,7 @@ custom properties and moves one block with `translate`.
   Measured: one focus ring, text at the 12px inset, squares 24 by 24 at radius 4.
 - **Open.** The list's rows carry a leading mark column, so row text starts 20px right
   of the field's text. Select solves this by opening over its trigger; a combobox
-  cannot.
+  cannot, and neither can a select that opens under its trigger (H47).
 
 ### H29 · A navigation popup jumps by default and travels with internal motion
 
@@ -432,6 +440,11 @@ filled length all take `Highlight`.
 - **Evidence.** The control had no hit area of its own: 28px on a phone. Checked by
   applying the coarse-pointer rules in a desktop browser and hit-testing 20px above and
   below the track.
+- **A finger that crosses it scrolls the page.** The control keeps only its own axis
+  (`touch-action: pan-y`, and `pan-x` where it stands upright). It kept both, and a slider is
+  as wide as a phone: a swipe that began on one changed the value and left the page where it was.
+- **Not solved.** Such a swipe still moves the thumb to where the finger landed. Base UI sets
+  the value on the press, before anyone can know that it is a swipe.
 - **Not verified.** On a touch device.
 
 ### H37 · The mark is a briar rose: five circles and a hole
@@ -460,7 +473,7 @@ its side, and was green in the tab and ink in the header.
 ### H38 · Contrast is a lint, and a dark field's edge is `#707070`
 
 `packages/briar/scripts/contrast.ts` works out every pair that carries information, in
-both schemes, and fails the build when one falls short.
+both schemes, and fails when one falls short.
 
 - **Evidence.** The first run found one. In the dark scheme the edge of a field inside a
   dialog or a popover was `#696969` on `#242424`: 2.83:1, under the 3:1 that H5 asks for.
@@ -505,6 +518,134 @@ two quieter inks 7:1. Seven tokens move. No size does, so nothing shifts (D8).
 - **Evidence.** "0.0 EV" broke after the number in WebKit, which made the slider under it
   move down by a line. `white-space: nowrap` on `Slider.Value`. D8.
 
+### H43 · A tooltip does not press the button it is about
+
+- **Claim.** A trigger stays down while what it opened is open. A tooltip is the exception:
+  it comes to a button that was only pointed at. A button with a tooltip that also opens a
+  menu goes down for the menu.
+- **Evidence.** D8. Base UI puts `data-popup-open` on a tooltip's trigger too. Pointed at
+  with a real pointer and left alone, the button sank 1px and took the pressed face when
+  the tooltip came, and the same on focus. All 37 examples were pointed at, focused and
+  pressed in search of others. There are none.
+- **Would change our mind.** Nothing found.
+
+### H44 · The light comes from above in every state, and 0 is flat
+
+- **Claim.** The edge at the bottom of a raised part is `relief × 22%` darker than the rest
+  of its edge, whatever the edge is doing. At relief 0 nothing is shaded but what floats.
+- **Evidence.** H2 and H3 say so and the stylesheet did not. A filled button under the
+  pointer had a bottom edge lighter than its sides, `#1361c7` under `#1157b3`, because the
+  bottom one was worked out from the fill and not from the edge. A pressed face kept 3% of
+  shadow at relief 0, and a thumb 8%. At the default the resting look is the same to three
+  levels in 255.
+- **Would change our mind.** Nothing found.
+
+### H45 · Text reaches 4.5:1 on what is behind it, not only on its token
+
+- **Claim.** The sheen on a filled face stops at 7%, and the placeholder of a select is
+  `ink-2`.
+- **Evidence.** The lint measures pairs of tokens. Read from the pixels, a white label on
+  the default action fell to 4.32:1 at relief 0.75 and 4.12:1 at 1, because the sheen
+  lightens the face under it. A select's placeholder was `ink-3`, which is meant for a
+  well, on a raised face: 4.04:1 in the dark scheme at the defaults.
+- **Would change our mind.** A darker accent as the default, which would leave room for
+  more sheen.
+
+### H46 · Disabled and invalid show on every part that can be either
+
+- **Claim.** A disabled thumb or chip lies flat (H15). A disabled box, switch or slider is
+  `GrayText` in forced colours. An invalid select has the danger edge, as a field does.
+- **Evidence.** Each part was drawn at rest and in each state it can be in, side by side,
+  in both schemes, with more contrast and in forced colours, and the pixels compared. These
+  were the pairs with no difference.
+- **Would change our mind.** Nothing found.
+
+### H47 · A select under its trigger is a list that hangs from its field
+
+- **Claim.** Opened below its trigger (`alignItemWithTrigger={false}`, or when there is no
+  room over it), a select's popup starts and ends where the trigger does, as a combobox's
+  does.
+- **Evidence.** It took the offset that lines its text up when it opens over the trigger,
+  which put it 10 to 12px to the left of it. Its text is 20px right of the trigger's
+  (24px in the large band), for the reason in H28.
+- **Would change our mind.** Dropping the mark column when a list hangs.
+
+### H48 · Every bug stays found
+
+Each bug the library or the site has had, and each thing they rely on, has a test over
+every part, state, size, scheme or value it could have touched. The test also puts the bug
+back and has to notice.
+
+- **Evidence.** Three commits hold no history of fixes, so the bugs came from this log, the
+  site's notes and the comments in the code. Turned from "this button" into "every part",
+  the same tests found the bugs in H43 to H47 and those listed in
+  [07-invariants.md](07-invariants.md).
+- **Cost.** They need Chrome, and take under a minute.
+- **Would change our mind.** A test that fails for no reason. Then it is wrong about what
+  it promises.
+
+### H49 · The site has a page, trays and paper
+
+- **Claim.** A component on show stands on a tray, one step off the page. Code is on paper.
+  Neither has an outline, and nothing is put in a card. A hairline only separates rows.
+- **Evidence.** The site drew the same outline round a demo, a table, a note and a block of
+  code, which said that they were four of the same thing. Principle 2 gives an edge to what
+  can be used, and an edge round everything else takes that meaning away.
+- **How dark a tray may be.** 4% of ink. The edge of a field on it is 3.03:1, and H5 asks
+  for 3:1. The quiet ink and the red one were picked for the page and would be 4.18:1 and
+  4.35:1 there, so a tray has its own, at 4.56:1 and 4.55:1.
+- **When more contrast is asked for,** and in forced colours, a tray gets the edge it does
+  without otherwise.
+- **Would change our mind.** A tray that cannot be told from the page on a poor display.
+
+### H50 · The rose is made as a button is
+
+- **Claim.** On the home page the mark is five raised petals round a recessed eye, drawn
+  with the tokens and recipes of the controls. It has no image and no script. Relief raises
+  and flattens it, and the radius squares it off.
+- **Evidence.** It is what the page is about, shown at a size where it can be seen. A
+  rose in plaster, lit from the pointer, was tried first. It broke principle 3, a light
+  that follows the pointer, and principle 4, depth as a material.
+- **Cost.** Each petal lies over the next all the way round, which no stack of five can do.
+  The last is drawn in two halves, one under the others and one over them.
+- **Would change our mind.** A seam between the halves in an engine it was not looked at in.
+
+### H51 · Each component is shown by a drawing of itself
+
+- **Claim.** The list of components shows all 37 at their real size, made of the library's
+  own classes, with no script and nothing in them to land on.
+- **Evidence.** 37 live components on one page are 37 to load, and stops for the Tab key all
+  the way to the footer. A picture is light, but it stays as it was when the component
+  changes, and does not answer the dark scheme or the knobs. A drawing does.
+- **Checked.** `site/test/plates.test.ts` fails when one is missing, or uses a class or a
+  pair of classes that the library does not.
+- **Would change our mind.** Two components that change their markup often.
+
+### H52 · Three knobs, and they turn the whole site
+
+- **Claim.** Relief, radius and accent can be turned on the home page, from the header and
+  on the Tokens page. It is one setting. It lasts from page to page, and a reload ends it.
+- **Evidence.** They are the three tokens that say the most, and every page is made of
+  them, so the site is the demonstration. What is turned can be copied as the rule that
+  does the same in an app.
+- **An accent on offer has to pass.** The words on it, a link in it, and its ring on the page
+  and in a dialog, in both schemes. The first purple was 2.95:1 in a dark dialog and was
+  changed. So was the first rose, which was taken for the red of what deletes.
+- **Would change our mind.** Readers who take it for a preference and miss it after a reload.
+
+### H53 · The whole reference is open, and nothing in it is said twice
+
+- **Claim.** A component's page lists every part and every prop without folding them, and
+  the contents beside it lead to each part. What every part takes is explained once.
+- **Evidence.** Folded, a prop cannot be found with the browser's own search in every
+  browser, a link to a part arrives at a closed row, and each part takes a press to read.
+  `className`, `style` and `render` were 750 of the 1,575 rows, in the same words each
+  time. Each part now has one row for the three, which leads to where they are explained.
+- **Cost.** Long pages all the same. Combobox has 26 parts and is 23,000px tall, down from
+  30,000.
+- **Would change our mind.** Readers who cannot find the example's source, which is above
+  the reference.
+
 ## What the research changed
 
 | Before | After | Why |
@@ -514,7 +655,7 @@ two quieter inks 7:1. Seven tokens move. No size does, so nothing shifts (D8).
 | "Small radii are the long-lived range" | No radius value has any evidence behind it | The audit classes radius as fashion (H7) |
 | Shading helps people find controls | Clear signifiers do. Shading alone is unproven | The key study changed several cues at once (H2) |
 | The 400 ms Doherty threshold | Not cited anywhere | The number is not in the paper it is attributed to |
-| Contrast figures were written down once | They are worked out on every build | The first run found a pair nobody had measured (H38) |
+| Contrast figures were written down once | A lint works them out | The first run found a pair nobody had measured (H38) |
 | Only forced colours counted as "the reader's contrast setting" | `prefers-contrast: more` is answered too | The brief's own platform test (H40) |
 
 ## Open questions for you

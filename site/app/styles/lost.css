@@ -1,0 +1,87 @@
+/* ── A page that is not there, or did not load ─────────────────────────── */
+
+/* It fills the window, and the footer's rule is at the foot of it: the floor the petal is on. */
+.lost {
+  /* The rose over the text, as large as leaves the petal in sight below it. */
+  --_rose: max(9rem, min(62vw, 40rem, (100svh - 22rem) * 0.68));
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  flex: 1 0 auto;
+  min-block-size: calc(100svh - var(--site-header) - 1px);
+  /* Squared off, a petal reaches past its place. It may run off the page, and not widen it. */
+  overflow-x: clip;
+  padding-block-start: 1.25rem;
+
+  /* In a wide window they stand side by side, the text centred on the eye. */
+  @media (orientation: landscape) {
+    --_rose: min(40vw, 40rem, (100svh - var(--site-header) - 6rem) * 0.65);
+    grid-template: auto 1fr / minmax(0, 1fr) var(--_rose);
+    align-items: center;
+    padding-block-start: 3rem;
+  }
+
+  + .footer .footer-grid {
+    padding-block-start: 0;
+  }
+}
+
+.lost-text {
+  grid-row: 2;
+  display: grid;
+  justify-items: start;
+  padding-block: 1rem 1.25rem;
+
+  h1 {
+    max-inline-size: 6em;
+    font: var(--type-display);
+    letter-spacing: var(--type-display-track);
+  }
+
+  p {
+    margin-block: 1.25rem 1.75rem;
+    font: var(--type-lede);
+    letter-spacing: var(--type-lede-track);
+    color: var(--briar-ink-2);
+    text-wrap: balance;
+  }
+
+  @media (orientation: landscape) {
+    grid-area: 1 / 1;
+    padding-block: 0;
+  }
+}
+
+/* The rose and its petal are placed each by itself. */
+.fallen {
+  display: contents;
+
+  /* The petal on the right ends where the page's text does. */
+  > * {
+    justify-self: end;
+    translate: calc((14 - var(--petal) - sin(72deg) * var(--reach)) * var(--_rose) / 28);
+  }
+
+  .rose {
+    grid-row: 1;
+    inline-size: var(--_rose);
+  }
+
+  /* As wide as the petals above it, under the place of the third. */
+  .disc {
+    --_u: calc(var(--_rose) / 28);
+    grid-row: 3;
+    align-self: end;
+    inline-size: calc(var(--petal) * 2 * var(--_u));
+    margin-inline-end: calc((14 - var(--petal) - sin(144deg) * var(--reach)) * var(--_u));
+  }
+
+  @media (orientation: landscape) {
+    .rose {
+      grid-area: 1 / 2;
+    }
+
+    .disc {
+      grid-area: 2 / 2;
+    }
+  }
+}

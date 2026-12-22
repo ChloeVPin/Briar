@@ -1,40 +1,49 @@
 import type { ReactNode } from 'react';
-import { PrintStudio } from '@/recipes/print-studio/print-studio';
-import Rosette from '@/recipes/rosette/rosette';
-import Checklist from '@/recipes/workspace/checklist';
-import Members from '@/recipes/workspace/members';
-import { code, h2, live, p, source, ul, type Doc } from '../doc';
+import { Checklist, Members, PrintStudio, Rosette } from '@/components/live';
+import { code, h2, live, p, source, ul, type Block, type Doc } from '../doc';
 import { page } from './pages';
+
+/** How to run an example here, and then the files it is made of. */
+function files(folder: string, name: string, route: string, css: string): Block[] {
+  return [
+    h2('source', 'Source'),
+    p(`With the [site running](/docs/quick-start), run this from the root of the repository and open \`/${route}\`.`),
+    code(
+      'bash',
+      `mkdir -p site/app/${route}\ncp site/recipes/${folder}/${name}.tsx site/app/${route}/page.tsx\ncp site/recipes/${folder}/${css} site/app/${route}/`,
+    ),
+    source(`${folder}/${name}.tsx`),
+    source(`${folder}/${css}`, 'css'),
+  ];
+}
+
+/** A small panel needs a tray to stand on. The studio and the press bring a wall of their own. */
+const onTray = (node: ReactNode) => (
+  <div className="demo">
+    <div className="demo-stage">{node}</div>
+  </div>
+);
 
 export const printStudio: Doc = {
   ...page('print-studio'),
   description:
     'A working tool built from Briar: develop a satellite photograph with sliders that redraw its pixels, then save, copy or export a typeset print.',
-  lede: 'Develop a satellite photograph and export a typeset print. The sliders redraw the pixels and their histogram. Each photograph keeps its own settings, and Save keeps them in this browser.',
+  lede: 'Develop a satellite photograph and export it as a typeset print.',
   blocks: [
     live(
-      <PrintStudio sourceHref="#source" />,
-      'On the page, the studio runs: a film strip of three photographs, sliders for exposure and contrast, a switch for monochrome, a select for the paper, a title field, and buttons to save, reset, copy and export.',
+      <PrintStudio />,
+      'On the page, the studio runs: three photographs to choose from, a histogram, sliders for exposure and contrast, a switch for monochrome, a select for the paper, a title field, and buttons to reset, save, copy and export.',
     ),
-    h2('does', 'What each control does'),
+    h2('shows', 'What it shows'),
     ul(
-      '**Save** writes every photograph’s settings to this browser’s storage. They are there when the page is opened again.',
-      '**Reset** puts the photograph on screen back to its original, and offers to undo that.',
-      '**Copy image** puts the print on the clipboard as a PNG. If the browser refuses, it says so.',
-      '**Export PNG** downloads the print at 1200 × 812 pixels, exactly as it is drawn.',
+      'A [slider](/docs/components/slider) redraws the pixels and their histogram as it moves. Zero is in the middle, so its fill starts there.',
+      'Each photograph keeps its own settings, and the small prints show them. **Save** keeps them in this browser.',
+      '**Reset** goes back to the original, and offers to undo that.',
+      '**Copy image** and **Export PNG** give the print exactly as it hangs, at 1320 × 880 pixels.',
     ),
-
-    h2('source', 'Run the source'),
-    p('Start the [local workspace](/docs/quick-start) and run these commands from its root. Open `/my-studio` on the running site. The component reads the photographs from `site/public/earth-studies`.'),
-    code(
-      'bash',
-      'mkdir -p site/app/my-studio\ncp site/recipes/print-studio/print-studio.tsx site/app/my-studio/page.tsx\ncp site/recipes/print-studio/print-studio.module.css site/app/my-studio/',
-    ),
-    source('print-studio/print-studio.tsx'),
-    source('print-studio/print-studio.module.css', 'css'),
-
+    ...files('print-studio', 'print-studio', 'my-studio', 'print-studio.module.css'),
     h2('photographs', 'Photographs'),
-    p('Sandscapes of the Namib Desert by Joshua Stevens and Fans of the Arctic by Lauren Dauphin use USGS Landsat observations. The Lena River Delta is a false-color Landsat 7 composite. All three local images are cropped for the prints. Each print’s credit links to its NASA Earth Observatory record.'),
+    p('The studio reads them from `site/public/earth-studies`. Sandscapes of the Namib Desert, by Joshua Stevens, and Fans of the Arctic, by Lauren Dauphin, use USGS Landsat observations. The Lena River Delta is a false-colour Landsat 7 composite. All three are cropped, and each links to its record at NASA Earth Observatory.'),
   ],
 };
 
@@ -42,52 +51,35 @@ export const rosette: Doc = {
   ...page('rosette'),
   description:
     'A small drawing tool built from three Briar components: a slider redraws the curves, a select changes the paper, and a button exports the print as SVG.',
-  lede: 'A small drawing tool built from three Briar components. The slider redraws the curves, the select changes the paper, and the button exports the current print.',
+  lede: 'Draw an engraved rosette and export it as SVG.',
   blocks: [
     live(<Rosette />, 'On the page, the press runs: a slider for the number of petals, a select for the paper, and a button that exports a 512 × 512 SVG.'),
-    h2('run', 'Run this example'),
-    p('Follow the [local setup](/docs/quick-start). Create a new route from the repository root, then open `/my-press` in the running site.'),
-    code(
-      'bash',
-      'mkdir -p site/app/my-press\ncp site/recipes/rosette/rosette.tsx site/app/my-press/page.tsx\ncp site/recipes/rosette/rosette.module.css site/app/my-press/',
-    ),
-    h2('source', 'Source files'),
-    p('The component owns the drawing and export. The CSS module lays out the work surface. Briar supplies the control states, keyboard interaction and popup finish.'),
-    source('rosette/rosette.tsx'),
-    source('rosette/rosette.module.css', 'css'),
-    p('Explore the individual parts in [Slider](/docs/components/slider), [Select](/docs/components/select) and [Button](/docs/components/button).'),
+    h2('shows', 'What it shows'),
+    p('Three components: a [slider](/docs/components/slider) for the petals, a [select](/docs/components/select) for the paper and a [button](/docs/components/button) for the file. The print on the wall is an SVG, and it is the one that is exported.'),
+    ...files('rosette', 'rosette', 'my-press', 'rosette.module.css'),
   ],
 };
 
-function workspace(name: 'members' | 'checklist', lede: string, node: ReactNode, text: string): Doc {
-  return {
-    ...page(`examples/${name}`),
-    description: lede,
-    lede,
-    blocks: [
-      live(node, text),
-      h2('source', 'Source files'),
-      p(`With the [local site running](/docs/quick-start), create a page for the example. Open \`/my-${name}\` on your local server.`),
-      code(
-        'bash',
-        `mkdir -p site/app/my-${name}\ncp site/recipes/workspace/${name}.tsx site/app/my-${name}/page.tsx\ncp site/recipes/workspace/workspace.module.css site/app/my-${name}/`,
-      ),
-      source(`workspace/${name}.tsx`),
-      source('workspace/workspace.module.css', 'css'),
-    ],
-  };
-}
+export const members: Doc = {
+  ...page('examples/members'),
+  description: 'A share panel built from Briar: a list of people with a role each, and a form that adds one by email.',
+  lede: 'A share panel: people with a role each, and a form that adds one.',
+  blocks: [
+    live(onTray(<Members />), 'On the page, the example runs: a form that adds a person by email, and a list of people, each with a select for their role, except the owner.'),
+    h2('shows', 'What it shows'),
+    p('A [form](/docs/components/form) with one [field](/docs/components/field). It says when an address is incomplete or already on the list. A line is always kept for the answer, so nothing under it moves.'),
+    ...files('workspace', 'members', 'my-members', 'workspace.module.css'),
+  ],
+};
 
-export const members = workspace(
-  'members',
-  'Add a local member and change their role. The form handles duplicate addresses and the role menu supports the keyboard.',
-  <Members />,
-  'On the page, the example runs: a list of members, each with a menu for their role, and a form that adds one.',
-);
-
-export const checklist = workspace(
-  'checklist',
-  'A set of checkboxes drives one progress bar. Each completed check updates the count and the release status.',
-  <Checklist />,
-  'On the page, the example runs: four checkboxes and a progress bar that counts them.',
-);
+export const checklist: Doc = {
+  ...page('examples/checklist'),
+  description: 'A release checklist built from Briar: four checkboxes, the progress they add up to, and a button that waits for the last one.',
+  lede: 'Four checks, and a button that waits for the last one.',
+  blocks: [
+    live(onTray(<Checklist />), 'On the page, the example runs: four checkboxes, a progress bar that counts them, and a button that is disabled until all four are checked.'),
+    h2('shows', 'What it shows'),
+    p('One list holds what is done. The [checkbox group](/docs/components/checkbox-group) writes it, the [progress](/docs/components/progress) bar counts it, and the [button](/docs/components/button) is disabled until it is full.'),
+    ...files('workspace', 'checklist', 'my-checklist', 'workspace.module.css'),
+  ],
+};

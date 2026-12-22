@@ -167,7 +167,7 @@ export const pairs: Pair[] = [
   text('accent-ink', 'float', 'A link in a popover'),
   text('danger-ink', 'page', 'An error under a field'),
   text('danger-ink', 'float', 'An error in a dialog'),
-  text('on-accent', 'accent', 'A label on the default action, and a selected row'),
+  text('on-accent', 'accent', 'A label on the primary button, and a selected row'),
   text('on-danger', 'danger', 'A label on a destructive action'),
   edge('well-edge', 'page', 'The edge of a field on the page'),
   edge('well-edge', 'well', 'The edge of a field against its own floor'),
@@ -176,6 +176,7 @@ export const pairs: Pair[] = [
   state('accent', 'page', 'The focus ring, and a checked box, on the page'),
   state('accent', 'float', 'The focus ring, and a checked box, in a dialog'),
   reinforcing('edge', 'page', 'The edge of a button'),
+  reinforcing('float-edge', 'float', 'The edge of a menu or a dialog'),
 ];
 
 export interface Measured extends Pair {

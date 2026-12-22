@@ -17,7 +17,7 @@ export interface DocPlace {
 }
 
 export const pages = [
-  { slug: 'quick-start', title: 'Quick start', hint: 'Run Briar from this repository', section: 'Guides' },
+  { slug: 'quick-start', title: 'Quick start', hint: 'Run Briar from its repository', section: 'Guides' },
   { slug: 'tokens', title: 'Tokens', hint: 'Relief, radius, accent, motion', section: 'Guides' },
   { slug: 'postures', title: 'Postures', hint: 'Raised, recessed, floating, flush', section: 'Guides' },
   { slug: 'colour', title: 'Colour', hint: 'Every colour token, and the contrast it holds', section: 'Guides' },

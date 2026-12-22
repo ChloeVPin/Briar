@@ -1,0 +1,155 @@
+/*
+ * The rose, and the discs it is made of.
+ *
+ * A petal is Briar's raised posture drawn large: an edge, a few percent of shade, a lit top
+ * and a shadow straight down, each multiplied by --briar-relief. At zero only the edges are
+ * left, and the rose is still whole. The eye is the recessed posture. Nothing here is an
+ * image, so both schemes and every knob work without being told to.
+ */
+
+.rose {
+  container-type: inline-size;
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  /* The whole circle at the default radius, a square at none. */
+  --_corner: min(50%, calc(var(--briar-radius) * 31));
+}
+
+.petal,
+.rose-eye {
+  --_u: calc(100cqi / 28);
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: var(--_corner);
+}
+
+.petal,
+.disc {
+  /* A petal is turned to its place, and everything the light does is turned back, so that
+     it still comes from above. */
+  --_turn: 0deg;
+  --_x: sin(var(--_turn));
+  --_y: cos(var(--_turn));
+  --_r: var(--briar-relief);
+
+  border: 1px solid var(--briar-edge-strong);
+  background-color: var(--briar-raised);
+  background-image: linear-gradient(
+    calc(180deg - var(--_turn)),
+    light-dark(transparent, rgb(255 255 255 / calc(var(--_r) * 0.3))),
+    transparent 40%,
+    /* The shade gathers towards the bottom, so there is no line where it begins. */
+    76%,
+    light-dark(rgb(0 0 0 / calc(var(--_r) * 0.4)), rgb(0 0 0 / min(var(--_r) * 0.9, 0.1 + var(--_r) * 0.4)))
+  );
+  box-shadow:
+    inset calc(var(--_x) * 1px) calc(var(--_y) * 1px) 0
+      light-dark(rgb(255 255 255 / var(--_r)), rgb(255 255 255 / calc(var(--_r) * 0.55))),
+    calc(var(--_x) * var(--_u) * 0.1) calc(var(--_y) * var(--_u) * 0.1) calc(var(--_u) * 0.2)
+      light-dark(rgb(0 0 0 / calc(var(--_r) * 0.3)), rgb(0 0 0 / min(var(--_r) * 1.6, 0.8))),
+    calc(var(--_x) * var(--_u) * 0.5) calc(var(--_y) * var(--_u) * 0.5) calc(var(--_u) * 1.2)
+      light-dark(rgb(0 0 0 / calc(var(--_r) * 0.34)), rgb(0 0 0 / min(var(--_r) * 1.9, 0.8)));
+}
+
+.petal {
+  inline-size: calc(var(--petal) * 2 * var(--_u));
+  aspect-ratio: 1;
+  inset-inline-start: calc(50% + (var(--_x) * var(--reach) - var(--petal)) * var(--_u));
+  inset-block-start: calc(50% - (var(--_y) * var(--reach) + var(--petal)) * var(--_u));
+  rotate: var(--_turn);
+
+  &[data-turn='1'] {
+    --_turn: 72deg;
+  }
+
+  &[data-turn='2'] {
+    --_turn: 144deg;
+  }
+
+  &[data-turn='3'] {
+    --_turn: 216deg;
+  }
+
+  &[data-turn='4'] {
+    --_turn: 288deg;
+  }
+
+  /* The cut between the last petal's halves runs from its far edge to the eye, round the
+     corner of the fourth and its shadow, which lie over both. On its face they share a
+     sliver, so no seam shows; outside it they only meet, or the shadow would be drawn twice. */
+  &[data-half='under'] {
+    clip-path: polygon(-20% -20%, 50% -20%, 50% 0, 74% 47.4%, 69.9% 68.9%, 50% 107.7%, 50% 120%, -20% 120%);
+  }
+
+  &[data-half='over'] {
+    clip-path: polygon(50% -20%, 120% -20%, 120% 120%, 49.5% 120%, 49.5% 107.7%, 69.3% 68.9%, 73.3% 47.4%, 49.5% 0, 50% 0);
+  }
+
+  /* The first petal stops at the same cut, where the last is already drawn. Squared off, it
+     would come out over the corner of the fourth. */
+  &[data-turn='0'] {
+    clip-path: polygon(-20% -20%, 120% -20%, 120% 120%, 50% 120%, 50% 107.7%, 19.2% 76.9%, -20% 55.4%);
+  }
+}
+
+.rose-eye {
+  inline-size: calc(var(--eye) * 2 * var(--_u));
+  aspect-ratio: 1;
+  inset-inline-start: calc(50% - var(--eye) * var(--_u));
+  inset-block-start: calc(50% - var(--eye) * var(--_u));
+}
+
+.rose-eye,
+.disc[data-posture='Recessed'] {
+  border: 1px solid var(--briar-well-edge);
+  background: var(--briar-page);
+  box-shadow:
+    inset 0 calc(var(--_u) * 0.1) calc(var(--_u) * 0.3)
+      light-dark(rgb(0 0 0 / calc(var(--briar-relief) * 0.6)), rgb(0 0 0 / min(var(--briar-relief) * 2, 0.8))),
+    inset 0 calc(var(--_u) * 0.4) var(--_u)
+      light-dark(rgb(0 0 0 / calc(var(--briar-relief) * 0.55)), rgb(0 0 0 / min(var(--briar-relief) * 2, 0.8)));
+}
+
+/* The eye shows the page through the rose. By itself, on a dark page, that would be an empty ring. */
+.disc[data-posture='Recessed'] {
+  background: light-dark(var(--briar-page), var(--briar-well));
+}
+
+/* One petal by itself, in any of the four postures. */
+.disc {
+  --_u: 0.9rem;
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: min(50%, calc(var(--briar-radius) * 31));
+
+  /* It says "Press me", so it can be: it sinks as a button does, at once, with the light inside it. */
+  &[data-posture='Raised'] {
+    transition: translate var(--briar-dur-recover) var(--briar-ease-out);
+
+    &:active {
+      background-image: linear-gradient(var(--briar-press), var(--briar-press));
+      box-shadow:
+        inset 0 calc(var(--_u) * 0.1) calc(var(--_u) * 0.3) rgb(0 0 0 / calc(var(--_r) * 0.6)),
+        inset 0 calc(var(--_u) * 0.4) var(--_u) rgb(0 0 0 / calc(var(--_r) * 0.4));
+      translate: 0 calc(2px * var(--briar-travel));
+      transition-duration: 0s;
+    }
+  }
+
+  &[data-posture='Floating'] {
+    border-color: var(--briar-float-edge);
+    background: var(--briar-float);
+    box-shadow:
+      0 calc(var(--_u) * 0.3) calc(var(--_u) * 0.6) light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.3)),
+      0 calc(var(--_u) * 1.6) calc(var(--_u) * 3) light-dark(rgb(0 0 0 / 0.13), rgb(0 0 0 / 0.5));
+  }
+
+  &[data-posture='Flush'] {
+    border-color: var(--briar-edge);
+    background: none;
+    box-shadow: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { Finish } from '@/components/finish';
+import { Finish } from '@/components/live';
 import { code, h2, live, p, table, type Doc } from '../doc';
 import { page } from './pages';
 
@@ -8,28 +8,28 @@ export const tokens: Doc = {
     'A few CSS custom properties control Briar’s whole finish: relief, radius, accent and motion. Set them on the root, or on any element to change only what is inside it.',
   lede: 'A few numbers control the whole finish. Set them on `:root` for the app, or on any element to change only what is inside it.',
   blocks: [
-    h2('try', 'Try two of them'),
-    p('These are set on this page’s root element as you move them, so the header answers too.'),
+    h2('try', 'Try three of them'),
+    p('They are set on this page’s root element as you move them, so the whole page answers.'),
     live(
       <Finish />,
-      'On the page, two sliders set `--briar-relief` (0 to 1, in steps of 0.05) and `--briar-radius` (0 to 12px) on the root element, and show the rule they write.',
+      'On the page, two sliders set `--briar-relief` (0 to 1, in steps of 0.05) and `--briar-radius` (0 to 12px) on the root element, five swatches set `--briar-accent`, and the rule they write is shown beside them.',
     ),
 
     h2('knobs', 'Token reference'),
     table(
       ['Token', 'Default', 'What it does'],
       [
-        ['`--briar-relief`', '0.2', 'How much shading reinforces each posture, from 0 to 1. At 0 Briar is flat and still complete.'],
-        ['`--briar-radius`', '6px', 'Corner radius of a 28px control. Every other radius is derived from it.'],
-        ['`--briar-concentric`', '1', '1: a container’s radius is what it holds plus the gap, so corners nest. 0: one radius everywhere.'],
-        ['`--briar-accent`', '#156cdd', 'Selection, checked state, the default action and the focus ring.'],
-        ['`--briar-on-accent`', '#ffffff', 'Text and glyphs that sit on the accent.'],
-        ['`--briar-motion`', '1', '0 turns every transition off.'],
-        ['`--briar-internal-motion`', '0', '1 lets highlights and indicators travel instead of jump.'],
-        ['`--briar-cursor`', 'default', 'The cursor over controls. Set to `pointer` for the web habit.'],
+        ['`--briar-relief`', '0.2', 'How much shading reinforces each posture, from 0 to 1. At 0 Briar is flat and still complete'],
+        ['`--briar-radius`', '6px', 'Corner radius of a 28px control. Every other radius is derived from it'],
+        ['`--briar-concentric`', '1', '1: a container’s radius is what it holds plus the gap, so corners nest. 0: a container takes the radius of what it holds'],
+        ['`--briar-accent`', '#156cdd', 'Selection, checked state, the primary button and the focus ring'],
+        ['`--briar-on-accent`', '#ffffff', 'Text and glyphs that sit on the accent'],
+        ['`--briar-motion`', '1', '0 turns every transition off'],
+        ['`--briar-internal-motion`', '0', '1 lets highlights and indicators travel instead of jump'],
+        ['`--briar-cursor`', 'default', 'The cursor over controls. Set to `pointer` for the web habit'],
       ],
     ),
-    p('The neutrals, the two inks and the danger colour are tokens too. [Colour](/docs/colour) lists each one with the contrast it has to hold.'),
+    p('The neutrals, the inks and the danger colour are tokens too. [Colour](/docs/colour) lists each one with the contrast it has to hold.'),
 
     h2('scope', 'One part of the page'),
     p('Everything worked out from a token (the nested radii, the shadow under a raised part, every duration) is worked out again on each Briar part, from the values that reach it. So a token set on a subtree changes that subtree and nothing else.'),
@@ -43,17 +43,19 @@ export const tokens: Doc = {
 }
 `,
     ),
-    p('A popup is portaled out of your markup, so a rule on `.sidebar` does not reach it. Set the token on its `Positioner`.'),
+    p('A popup is portalled out of your markup, so a rule on `.sidebar` does not reach it. Set the token on its `Positioner`, or on the `Popup` of a dialog or a drawer.'),
 
     h2('relief', 'Relief'),
-    p('Relief multiplies four things and nothing else: the gradient on raised faces, the darker edge on the shaded side, the one-pixel shadow under raised parts, and the shadow inside wells. Borders, fills and sizes never depend on it, which is why turning it to zero loses no information.'),
+    p('Relief multiplies the shading and nothing else: the gradient on raised faces, the light on one edge and the shade on the other, the one-pixel shadow under raised parts, and the shadow inside wells. Borders, fills and sizes stay as they are, which is why turning it to zero loses no information.'),
     table(
       ['Cue', 'At relief `r`'],
       [
         ['Gradient on a raised face', 'The bottom is `r` × 11% darker than the top'],
-        ['Edge shading', 'Raised: the bottom edge is `r` × 22% darker. Recessed: the top edge is `r` × 25% darker'],
+        ['Light inside the top edge of a raised face', 'White at `r` × 40%'],
+        ['Edge shading', 'Raised: the bottom edge is `r` × 22% darker. Recessed, in the light scheme: the top edge is `r` × 25% darker'],
         ['Shadow under a raised part', '`0 1px 1px` black at `r` × 30%'],
         ['Shadow inside a well', '`inset 0 1px 2px` black at `r` × 25%'],
+        ['A filled part, such as the primary button', 'Its edge is `r` × 35% darker than its fill. A sheen at the top, white at `r` × 22%, stops at 7% so that a white label can still be read'],
       ],
     ),
 
@@ -67,7 +69,7 @@ export const tokens: Doc = {
   --briar-radius: 0px;
 }
 
-/* Rounded, but with one radius on every surface. */
+/* Rounded, with each container at the radius of what it holds. */
 :root {
   --briar-radius: 8px;
   --briar-concentric: 0;
@@ -97,17 +99,17 @@ export const tokens: Doc = {
         ['`lg`', '32px', '14px', '7px'],
       ],
     ),
-    p('Sizes are in `rem`, so they follow the reader’s font-size setting. Under a coarse pointer the hit area of every control reaches 44px without the control being drawn any larger, and rows in menus grow to 44px.'),
+    p('Sizes are in `rem`, so they follow the reader’s font-size setting. Under a coarse pointer the hit area of a control reaches 44px without the control being drawn any larger, and rows in menus grow to 44px. [Target size](/docs/accessibility#target) has the details.'),
 
     h2('focus', 'Focus'),
-    p('The ring is a real outline, two pixels wide and two pixels off the control, with the gap between them filled in the colour of the surface. Two bands show on any background. It has no width until the control is focused.'),
+    p('The ring is a real outline, two pixels wide and two pixels off the control, with the gap between them filled in the colour of the surface. Two bands show on any background. On a text field the ring sits on the edge instead, and where there is no room round a part, just inside it. It has no width until the control is focused.'),
     table(
       ['Token', 'Default', 'What it does'],
       [
-        ['`--briar-focus`', 'the accent', 'Colour of the ring. In forced colours it is the system’s `Highlight`.'],
-        ['`--briar-focus-width`', '2px', 'Width of the ring.'],
-        ['`--briar-focus-offset`', '2px', 'How far the ring stands off the control.'],
-        ['`--briar-focus-gap`', 'the page colour', 'Colour of the band between control and ring. Set it on any surface that is not the page colour.'],
+        ['`--briar-focus`', 'the accent', 'Colour of the ring. In forced colours it is the system’s `Highlight`'],
+        ['`--briar-focus-width`', '2px', 'Width of the ring'],
+        ['`--briar-focus-offset`', '2px', 'How far the ring stands off the control'],
+        ['`--briar-focus-gap`', 'the page colour', 'Colour of the band between control and ring. Set it on any surface that is not the page colour'],
       ],
     ),
     code(

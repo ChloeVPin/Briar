@@ -1,19 +1,29 @@
 'use client';
 
-import { NumberField } from '@briar-ui/react/number-field';
 import { Field } from '@briar-ui/react/field';
+import { NumberField } from '@briar-ui/react/number-field';
+
+const run = [
+  { label: 'Copies', value: 3000, step: 100, note: 'By the hundred.' },
+  { label: 'Pages', value: 64, step: 4, note: 'In sheets of four.' },
+];
 
 export default function NumberFieldDemo() {
   return (
-    <Field.Root>
-      <Field.Label>Seats</Field.Label>
-      <NumberField.Root defaultValue={4} min={1} max={99}>
-        <NumberField.Group>
-          <NumberField.Decrement />
-          <NumberField.Input />
-          <NumberField.Increment />
-        </NumberField.Group>
-      </NumberField.Root>
-    </Field.Root>
+    <div style={{ display: 'flex', gap: 24 }}>
+      {run.map(({ label, value, step, note }) => (
+        <Field.Root key={label}>
+          <Field.Label>{label}</Field.Label>
+          <NumberField.Root defaultValue={value} min={step} step={step}>
+            <NumberField.Group>
+              <NumberField.Decrement />
+              <NumberField.Input />
+              <NumberField.Increment />
+            </NumberField.Group>
+          </NumberField.Root>
+          <Field.Description>{note}</Field.Description>
+        </Field.Root>
+      ))}
+    </div>
   );
 }

@@ -1,100 +1,95 @@
+/*
+ * A wall with a print on it, and the controls in one band underneath. The controls are
+ * Briar components as they ship; this file only places them.
+ */
 .press {
-  /* The gap inside a focus ring is the colour of the surface the control sits on. */
-  --briar-focus-gap: var(--briar-raised);
-  position: relative;
-  min-width: 0;
-  background: var(--briar-raised);
-  border: 1px solid var(--briar-edge);
-  border-radius: 13px;
+  /* Laid out by its own width, not the window's, so it can go in a column of any size. */
   container-type: inline-size;
+  min-inline-size: 0;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  color: var(--briar-ink);
 }
-.titlebar,
-.tools {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 1.25rem;
-}
-.titlebar {
-  justify-content: space-between;
-}
-.press .titlebar h2 {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-}
-.titlebar span,
-.status {
-  font:
-    0.68rem/1.4 ui-monospace,
-    monospace;
-  color: var(--briar-ink-2);
-}
-.stage {
-  position: relative;
+
+.wall {
   display: grid;
   place-items: center;
-  isolation: isolate;
-  overflow: hidden;
+  padding: clamp(1.5rem, 6.5cqi, 3rem);
+  /* Worked out from a control's corner, so the wall squares off when the controls do. */
+  border-radius: calc(var(--briar-radius) * 2.5);
+  background-color: color-mix(in srgb, var(--briar-ink) 4%, var(--briar-page));
 }
-.stage svg {
+
+/* Paper: its edge is a hairline inside it, and the light is straight above. */
+.sheet {
   display: block;
-  position: relative;
-  width: min(100%, 15.8rem);
-  height: auto;
+  inline-size: min(100%, 25rem);
+  block-size: auto;
+  outline: 1px solid var(--briar-float-edge);
+  outline-offset: -1px;
+  box-shadow: var(--briar-shadow-popup);
 }
-.stage svg rect {
-  fill-opacity: 0;
-}
+
+/* Three controls whose bands share one line, under two labels that share another. */
 .tools {
-  align-items: end;
-  gap: clamp(0.75rem, 2vw, 1.5rem);
-  padding-block: 1.1rem;
-  font-size: 0.8125rem;
-}
-.tools :global(.briar-slider) {
-  min-width: 5rem;
-  width: auto;
-  flex: 1;
-  align-items: center;
-}
-.paper {
   display: grid;
-  gap: 0.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 1.25rem 0.75rem;
+  margin-block-start: 1.5rem;
 }
-.export {
-  white-space: nowrap;
+
+.tools .petals {
+  grid-column: 1 / -1;
+  row-gap: 0.375rem;
+  inline-size: 100%;
 }
+
+.choice {
+  display: grid;
+  gap: 0.375rem;
+  font-weight: 500;
+}
+
+.paper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.paper i {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 1px solid var(--briar-edge-strong);
+  border-radius: min(2px, var(--briar-radius));
+  forced-color-adjust: none;
+}
+
+/* One line is always kept for the status, so an answer never moves what comes after. */
 .status {
-  position: absolute;
-  bottom: 0.06rem;
-  right: 1.25rem;
-  margin: 0;
+  min-block-size: 1rem;
+  margin: 0.75rem 0 0;
+  color: var(--briar-ink-2);
+  text-align: end;
 }
-@container (max-width: 26rem) {
+
+/* A wall is a tint, so when more contrast is asked for it is given an edge. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .wall {
+    outline: 1px solid var(--briar-rule);
+    outline-offset: -1px;
+  }
+}
+
+@container (min-width: 36rem) {
   .tools {
-    padding-inline: 1.15rem;
+    grid-template-columns: minmax(0, 1fr) 10rem auto;
+    column-gap: 2.5rem;
   }
-  .tools {
-    flex-wrap: wrap;
-    gap: 0.65rem 1rem;
-  }
-  .tools :global(.briar-slider) {
-    flex-basis: 42%;
-  }
-  .paper {
-    flex: 1;
-  }
-  .export {
-    margin-block-start: 0.35rem;
-  }
-  .status {
-    bottom: 1.4rem;
-    right: 0.8rem;
-  }
-  .stage svg {
-    width: min(100%, 15.8rem);
+
+  .tools .petals {
+    grid-column: auto;
   }
 }

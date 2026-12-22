@@ -2,9 +2,14 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import '@briar-ui/react/styles.css';
 import './globals.css';
+import { Arrival } from '@/components/arrival';
 import { Footer, Header } from '@/components/header';
 import { brandColours } from '@/content/brand';
 import { site } from '@/content/site';
+
+/* The same file globals.css names. Both are served under a hash of its contents, so it is
+   fetched once and kept. */
+const allo = new URL('../assets/fonts/Allo-Basic.woff2', import.meta.url).href;
 
 const title = `${site.name} · ${site.tagline.replace(/\.$/, '')}`;
 
@@ -35,11 +40,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="preload" href="/fonts/allo/AlloVariable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={allo} as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: schemeScript }} />
       </head>
       <body>
         <div className="root">
+          <Arrival />
           <Header />
           {children}
           <Footer />

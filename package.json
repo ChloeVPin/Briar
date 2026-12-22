@@ -7,6 +7,7 @@
     "build": "bun run --cwd site build",
     "typecheck": "bun run --cwd packages/briar typecheck && bun run --cwd site typecheck",
     "lint": "bun run --cwd packages/briar stability && bun run --cwd packages/briar contrast",
-    "check": "bun run typecheck && bun run lint && bun run build"
+    "test": "bun test packages/briar/test site/test",
+    "check": "bun run typecheck && bun run lint && bun run build && bun run test"
   }
 }

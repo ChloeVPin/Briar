@@ -8,18 +8,17 @@ import path from 'node:path';
  * reference is the same one, and reading it from the installed version means it cannot
  * describe a different release from the one Briar wraps.
  */
-export interface ApiProp {
-  name: string;
-  type: string;
-  /** Absent when the prop has no default. */
-  default?: string;
-  description: string;
-}
-
 export interface ApiEntry {
   name: string;
   type?: string;
+  /** Empty when Base UI says nothing. An item of a list starts a line where it was run into the last. */
   description: string;
+}
+
+export interface ApiProp extends ApiEntry {
+  required?: boolean;
+  /** Absent when the prop has no default. */
+  default?: string;
 }
 
 export interface ApiPart {
@@ -33,7 +32,7 @@ export interface ApiPart {
 
 export interface Api {
   /** How the parts are put together, as a snippet. */
-  anatomy?: string;
+  anatomy: string;
   parts: ApiPart[];
 }
 
@@ -61,62 +60,53 @@ function tableAfter(section: string, label: string) {
   return rows.slice(2);
 }
 
-const bare = (cell: string) => cell.replace(/^`|`$/g, '');
+/** What is in a cell of code, unless there is nothing but the marks. */
+const bare = (cell: string) => (/\w/.test(cell) ? cell.replace(/^`|`$/g, '') : undefined);
 
-/** Prose as Base UI wrote it, with its line breaks closed up and its links pointed at base-ui.com. */
-function prose(text: string) {
+/**
+ * Prose as Base UI wrote it, with its line breaks closed up and its links pointed at
+ * base-ui.com. Where closing them up has run a sentence or an item of a list into the words
+ * before it, the two are parted again.
+ */
+function prose(text = '') {
+  if (text === '-') return '';
   return text
     .replace(/&#xA;/g, ' ')
-    .replace(/\.(?=`[^`]+`:)/g, '. ')
     .replace(/\]\(\/react\/([^)]+?)(?:\.md)?(#[^)]*)?\)/g, '](https://base-ui.com/react/$1$2)')
     .replace(/\s+/g, ' ')
+    .replace(/(?<=\b[a-z]+)\.(?=[A-Z][a-z]* [a-z])|\.(?=`[^`]+`:)/g, '. ')
+    .split(/(`[^`]+`)/)
+    .reduce((before, piece, index) => before + (index % 2 && /[a-z)]$/.test(before) ? '\n' : '') + piece)
     .trim();
 }
 
 /** Base UI documents Radio and Radio Group on one page. */
 const PAGES: Record<string, string> = { radio: 'radio-group' };
 
-const cache = new Map<string, Api | null>();
-
 /** `namespace` is the name the component is imported by: `Dialog`, `NumberField`. */
-export function getApi(base: string, namespace: string): Api | null {
-  if (cache.has(base)) return cache.get(base)!;
-  let markdown: string;
-  try {
-    markdown = readFileSync(path.join(reference, `${PAGES[base] ?? base}.md`), 'utf8');
-  } catch {
-    cache.set(base, null);
-    return null;
-  }
-
+export function getApi(base: string, namespace: string): Api {
+  const markdown = readFileSync(path.join(reference, `${PAGES[base] ?? base}.md`), 'utf8');
   const anatomy = /## Anatomy\n[\s\S]*?```[^\n]*\n([\s\S]*?)```/.exec(markdown)?.[1];
-  const start = markdown.indexOf('\n## API reference');
-  const end = markdown.indexOf('\n## ', start + 1);
-  const body = start === -1 ? '' : markdown.slice(start, end === -1 ? undefined : end);
+  const [, body = ''] = markdown.split(/\n## API reference/);
 
   const parts: ApiPart[] = [];
-  for (const section of body.split(/\n(?=### )/).slice(1)) {
+  for (const section of body.split(/\n## /)[0].split(/\n(?=### )/).slice(1)) {
     const name = /^### (.+)/.exec(section)![1].trim();
     // `Root.Props`, `Root.State` and the like are types. The parts are the plain names.
     if (name.includes('.')) continue;
     const text = section.slice(section.indexOf('\n') + 1);
     const description = prose(text.split(/\n\*\*[^\n]+:\*\*/)[0].split('\n```')[0]);
     const props = tableAfter(section, `${name} Props`).map(([prop, type, fallback, about]) => ({
-      name: prop,
+      name: prop.replace('\\*', ''),
       type: bare(type),
-      default: fallback === '-' ? undefined : bare(fallback),
-      description: prose(about ?? ''),
+      required: prop.endsWith('\\*'),
+      default: bare(fallback),
+      description: prose(about),
     }));
-    const attributes = tableAfter(section, `${name} Data Attributes`).map(([attribute, type, about]) => ({
-      name: bare(attribute),
-      type: type === '-' ? undefined : bare(type),
-      description: prose(about ?? ''),
-    }));
-    const variables = tableAfter(section, `${name} CSS Variables`).map(([variable, type, about]) => ({
-      name: bare(variable),
-      type: type === '-' ? undefined : bare(type),
-      description: prose(about ?? ''),
-    }));
+    const entries = (kind: string) =>
+      tableAfter(section, `${name} ${kind}`).map(([entry, type, about]) => ({ name: bare(entry)!, type: bare(type), description: prose(about) }));
+    const attributes = entries('Data Attributes');
+    const variables = entries('CSS Variables');
     // A handle or a hook has neither props nor attributes. Base UI's own page is the place for those.
     if (!props.length && !attributes.length && !variables.length) continue;
     // `Button` and `RadioGroup` stand alone. `Popup` is `Dialog.Popup`.
@@ -124,10 +114,7 @@ export function getApi(base: string, namespace: string): Api | null {
     parts.push({ name: written, description, props, attributes, variables });
   }
 
-  const api: Api = {
-    anatomy: anatomy?.trim().replace(/@base-ui\/react/g, '@briar-ui/react').replace(/;\s*$/, ''),
-    parts,
-  };
-  cache.set(base, api);
-  return api;
+  // Written another way in some later release, it would otherwise go missing without a word.
+  if (!anatomy || !parts.length) throw new Error(`Base UI’s reference for ${base} is not written as it was.`);
+  return { anatomy: anatomy.trim().replace(/@base-ui\/react/g, '@briar-ui/react').replace(/;\s*$/, ''), parts };
 }

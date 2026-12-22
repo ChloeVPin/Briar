@@ -1,6 +1,8 @@
 import { ArticleHead } from '@/components/article-head';
-import { Catalog } from '@/components/catalog';
+import { ComponentIndex } from '@/components/component-index';
+import { Plate } from '@/components/plate';
 import { components } from '@/content/components';
+import { also } from '@/content/navigation';
 import { site } from '@/content/site';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -10,15 +12,21 @@ export const metadata = pageMetadata({
   path: '/docs/components',
 });
 
-export default function ComponentIndex() {
+export default function Components() {
   return (
-    <>
+    <main id="content" tabIndex={-1} className="article">
       <ArticleHead title="Components" path="/docs/components" />
       <p className="lede">
-        All {components.length} entry points of Base UI {site.baseUi}. Each page has a live example over the file that
-        renders it, what Briar decides for that component, and the reference for every part.
+        All {components.length} of Base UI {site.baseUi}. Each has a live example over its source, what Briar decides
+        for it, and the reference for every part.
       </p>
-      <Catalog items={components.map(({ slug, name, summary, posture }) => ({ slug, name, summary, posture }))} />
-    </>
+      <ComponentIndex
+        items={components.map((component) => ({
+          slug: component.slug,
+          text: `${component.summary} ${component.posture} ${also[component.slug] ?? ''}`.toLowerCase(),
+          plate: <Plate component={component} />,
+        }))}
+      />
+    </main>
   );
 }

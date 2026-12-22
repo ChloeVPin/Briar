@@ -1,17 +1,15 @@
 /*
  * Postures.
  *
- * Every visible part is raised, recessed, floating or flush. These four classes are
- * the whole grammar; component files only say which part takes which posture and add
+ * Every visible part is raised, recessed, floating or flush. These four classes are the
+ * whole grammar; components.css only says which part takes which posture and adds
  * geometry. You can put them on your own elements too.
  *
- * Stability rules that hold for everything in this file:
+ * What holds for everything in this file:
  *  - Borders exist at rest (transparent if need be) so no state adds one.
- *  - The focus ring is an outline. Outlines never take part in layout. It has no
- *    width until the part is focused: a transparent outline is painted in forced
- *    colours, and would ring every control on the page.
+ *  - The focus ring is an outline. Outlines never take part in layout.
  *  - No state changes font weight, padding, size, or anything that reflows.
- *  - Only `translate` and `opacity` are ever transitioned on a control.
+ *  - Only `translate` is ever transitioned on a control.
  */
 @layer briar.base {
   /* ── The band ────────────────────────────────────────────────────────── */
@@ -42,47 +40,115 @@
     user-select: none;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    outline: 0 solid var(--briar-focus);
-    outline-offset: var(--briar-focus-offset);
+
+    /* An icon-only control is a square, and still has a text baseline, so it lines up in
+       baseline rows. */
+    &:where([data-icon-only]) {
+      width: var(--briar-h);
+      padding: 0;
+
+      &::before {
+        content: '\200b';
+        inline-size: 0;
+        margin-inline-end: calc(var(--briar-gap) * -1);
+      }
+    }
   }
 
-  /* Two bands: the ring, and a gap inside it in the colour of the surface. The ring is
-     a real outline, so it follows the radius, survives forced colours and never
-     touches layout. */
-  .briar-control:focus-visible {
-    --_ring: 0 0 0 var(--briar-focus-offset) var(--briar-focus-gap);
-    outline-width: var(--briar-focus-width);
+  /* ── Focus ───────────────────────────────────────────────────────────── */
+
+  /* The ring is a real outline, so it follows the radius, survives forced colours and
+     never touches layout. It has no width until the part is focused: a transparent
+     outline is painted in forced colours, and would ring every control on the page. */
+  .briar-control,
+  .briar-checkbox,
+  .briar-radio,
+  .briar-switch,
+  .briar-slider-thumb,
+  .briar-tabs-tab,
+  .briar-tabs-panel,
+  .briar-disclosure,
+  .briar-scroll-area-viewport,
+  .briar-toolbar-link,
+  .briar-input-action,
+  .briar-context-menu-trigger,
+  .briar-preview-card-trigger,
+  .briar-navigation-menu-link {
+    outline: 0 solid var(--briar-focus, var(--briar-accent));
+    outline-offset: var(--briar-focus-offset);
+
+    /* The thumb is focused through the input inside it. */
+    &:where(:focus-visible, .briar-slider-thumb:has(:focus-visible)) {
+      outline-width: var(--briar-focus-width);
+    }
+  }
+
+  /* The second band: a gap inside the ring in the colour of the surface. */
+  .briar-control,
+  .briar-checkbox,
+  .briar-radio,
+  .briar-switch {
+    &:where(:focus-visible) {
+      --_ring: 0 0 0 var(--briar-focus-offset) var(--briar-focus-gap, var(--briar-page));
+    }
   }
 
   .briar-control:where(:not(.briar-raised, .briar-recessed)):focus-visible {
     box-shadow: var(--_ring);
   }
 
-  /* An icon-only control is a square. */
-  .briar-control:where([data-icon-only]) {
-    width: var(--briar-h);
-    padding: 0;
+  /* The hit area is at least 24px square for a fine pointer and 44px for a coarse one,
+     centred on the part. Nothing drawn changes and nothing moves. */
+  .briar-control,
+  .briar-checkbox,
+  .briar-radio,
+  .briar-switch,
+  .briar-tabs-tab,
+  .briar-disclosure,
+  .briar-toolbar-link,
+  .briar-input-action,
+  .briar-combobox-chip-remove,
+  .briar-navigation-menu-link {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: max(var(--_reach-y, -2rem), min(0px, (100% - var(--briar-hit)) / 2))
+        max(var(--_reach-x, -2rem), min(0px, (100% - var(--briar-hit)) / 2));
+    }
   }
 
-  /* An icon-only control still has a text baseline, so it lines up in baseline rows. */
-  .briar-control:where([data-icon-only])::before {
-    content: '\200b';
-    inline-size: 0;
-    margin-inline-end: calc(var(--briar-gap) * -1);
+  /* It never reaches over a neighbour: a press on a part's own face is that part's. In a
+     row a part keeps to its width, in a column to its height, and in a list of boxes to
+     its half of the gap. */
+  .briar-toolbar,
+  .briar-menubar,
+  .briar-toggle-group,
+  .briar-number-field-group,
+  .briar-input-group,
+  .briar-navigation-menu-list {
+    --_reach-x: 0px;
+
+    &:where([data-orientation='vertical']) {
+      --_reach-x: initial;
+      --_reach-y: 0px;
+    }
   }
 
-  /* The hit area is at least 24px square for a fine pointer and 44px for a coarse
-     one, centred on the control. Nothing drawn changes and nothing moves. */
-  .briar-control::after,
-  .briar-hit::after {
-    content: '';
-    position: absolute;
-    inset: 50% auto auto 50%;
-    inline-size: 100%;
-    block-size: 100%;
-    min-inline-size: var(--briar-hit);
-    min-block-size: var(--briar-hit);
-    translate: -50% -50%;
+  .briar-checkbox-group,
+  .briar-radio-group,
+  .briar-combobox-chips {
+    --_reach-x: calc(-0.25rem - 1px);
+    --_reach-y: calc(-0.25rem - 1px);
+  }
+
+  /* Of two controls side by side, the gap is the first one's. The second lies over what the
+     first one reaches, so its own face stays its own. */
+  @media (pointer: coarse) {
+    .briar-control + .briar-control::after {
+      inset-inline-start: 0;
+    }
   }
 
   /* ── Raised: press me ────────────────────────────────────────────────── */
@@ -99,7 +165,8 @@
     background-color: var(--_face);
     background-image: linear-gradient(
       to bottom,
-      rgb(255 255 255 / calc(var(--briar-relief) * var(--_sheen))),
+      /* No lighter than this, or a white label in a small button falls under 4.5:1. */
+      rgb(255 255 255 / min(var(--briar-relief) * var(--_sheen), 0.07)),
       rgb(0 0 0 / calc(var(--briar-relief) * var(--_shade)))
     );
     background-origin: border-box;
@@ -111,13 +178,11 @@
     transition: translate var(--briar-dur-recover) var(--briar-ease-out);
   }
 
-  /* A filled raised part: primary and danger actions, checked boxes. */
-  .briar-raised:where([data-variant='primary'], [data-variant='danger']),
-  .briar-fill {
+  /* A filled raised part: primary and danger actions. */
+  .briar-raised:where([data-variant='primary'], [data-variant='danger']) {
     --_fill: var(--briar-accent);
     --_face: var(--_fill);
     --_edge: color-mix(in srgb, var(--_fill), black calc(var(--briar-relief) * 35%));
-    --_edge-low: color-mix(in srgb, var(--_fill), black calc(var(--briar-relief) * 50%));
     --_ink: var(--briar-on-accent);
     --_sheen: 0.22;
     --_shade: 0.12;
@@ -129,64 +194,35 @@
     --_ink: var(--briar-on-danger);
   }
 
-  /* A quiet raised part: no face until it is hovered or pressed. For toolbars, and for
-     the titles in a menubar, which are quiet without being asked. */
-  .briar-raised:where([data-variant='ghost'], .briar-menubar > :not([data-variant])) {
-    --_face: transparent;
-    --_edge: transparent;
-    --_edge-low: transparent;
-    background-image: none;
-    box-shadow: var(--_ring, 0 0 0 0 transparent);
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .briar-raised:where(:hover):where(:not(:disabled, [data-disabled])) {
       --_edge: var(--briar-edge-strong);
-    }
 
-    .briar-raised:where([data-variant='primary'], [data-variant='danger']):where(:hover):where(
-        :not(:disabled, [data-disabled])
-      ) {
-      --_edge: color-mix(in srgb, var(--_fill), black calc(12% + var(--briar-relief) * 35%));
-    }
-
-    .briar-raised:where([data-variant='ghost'], .briar-menubar > :not([data-variant])):where(:hover):where(:not(:disabled, [data-disabled])) {
-      --_face: color-mix(in srgb, var(--briar-ink) 7%, transparent);
-      --_edge: transparent;
+      &:where([data-variant='primary'], [data-variant='danger']) {
+        --_edge: color-mix(in srgb, var(--_fill), black calc(12% + var(--briar-relief) * 35%));
+      }
     }
   }
 
   /* Pressed, and the two states that are "pressed, kept": a toggle that is on, and a
-     trigger whose popup is open. Down is instant. Only the way back up is eased. */
-  .briar-raised:where(:active, [data-pressed], [data-popup-open]):where(:not(:disabled, [data-disabled])) {
+     trigger whose popup is open. Down is instant. Only the way back up is eased. A tooltip
+     comes to a button that was only pointed at, so it does not press it; a menu that the
+     same button opens does. */
+  .briar-raised:where(:active, [data-pressed], [data-popup-open]:not(.briar-tooltip-trigger), .briar-tooltip-trigger[aria-expanded='true']):where(:not(:disabled, [data-disabled])) {
     --_edge: var(--briar-edge-strong);
-    --_edge-low: var(--briar-edge-strong);
     background-image: linear-gradient(var(--briar-press), var(--briar-press));
     border-color: color-mix(in srgb, var(--_edge), black calc(var(--briar-relief) * 22%)) var(--_edge) var(--_edge);
     box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / calc(0.03 + var(--briar-relief) * 0.3)),
+      inset 0 1px 2px rgb(0 0 0 / min(var(--briar-relief) * 0.45, 0.03 + var(--briar-relief) * 0.3)),
       var(--_ring, 0 0 0 0 transparent);
-    translate: 0 1px;
+    translate: 0 calc(1px * var(--briar-travel));
     transition-duration: 0s;
-  }
 
-  .briar-raised:where([data-variant='primary'], [data-variant='danger']):where(
-      :active,
-      [data-pressed],
-      [data-popup-open]
-    ):where(:not(:disabled, [data-disabled])) {
-    --_edge: color-mix(in srgb, var(--_fill), black 28%);
-    background-color: color-mix(in srgb, var(--_fill), black 12%);
-    background-image: none;
-  }
-
-  .briar-raised:where([data-variant='ghost'], .briar-menubar > :not([data-variant])):where(:active, [data-pressed], [data-popup-open]):where(
-      :not(:disabled, [data-disabled])
-    ) {
-    background-color: color-mix(in srgb, var(--briar-ink) 11%, transparent);
-    background-image: none;
-    border-color: transparent;
-    box-shadow: var(--_ring, 0 0 0 0 transparent);
+    &:where([data-variant='primary'], [data-variant='danger']) {
+      --_edge: color-mix(in srgb, var(--_fill), black 28%);
+      background-color: color-mix(in srgb, var(--_fill), black 12%);
+      background-image: none;
+    }
   }
 
   /* Disabled lies flush: no face, no shadow, the colour of whatever is behind it. */
@@ -197,8 +233,26 @@
     box-shadow: none;
   }
 
-  .briar-raised:where([data-variant='ghost'], .briar-menubar > :not([data-variant])):where(:disabled, [data-disabled]) {
+  /* A quiet raised part: no face until it is hovered or pressed. For toolbars, and for
+     the titles in a menubar, which are quiet without being asked. */
+  .briar-raised:where([data-variant='ghost'], .briar-menubar > :not([data-variant])) {
+    --_face: transparent;
+    background-image: none;
     border-color: transparent;
+
+    &:where(:not(:disabled, [data-disabled])) {
+      box-shadow: var(--_ring, 0 0 0 0 transparent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:where(:hover):where(:not(:disabled, [data-disabled])) {
+        --_face: color-mix(in srgb, var(--briar-ink) 7%, transparent);
+      }
+    }
+
+    &:where(:active, [data-pressed], [data-popup-open]:not(.briar-tooltip-trigger), .briar-tooltip-trigger[aria-expanded='true']):where(:not(:disabled, [data-disabled])) {
+      background-color: color-mix(in srgb, var(--briar-ink) 11%, transparent);
+    }
   }
 
   /* ── Recessed: fill me ───────────────────────────────────────────────── */
@@ -216,17 +270,18 @@
     box-shadow:
       inset 0 1px 2px rgb(0 0 0 / calc(var(--briar-relief) * 0.25)),
       var(--_ring, 0 0 0 0 transparent);
-  }
 
-  .briar-recessed:where([data-invalid], [aria-invalid='true']) {
-    --_edge: var(--briar-danger-ink);
-  }
+    /* A field of chips is not told its state. The input inside it is. */
+    &:where([data-invalid], [aria-invalid='true'], :has(> .briar-input:where([data-invalid], [aria-invalid='true']))) {
+      --_edge: var(--briar-danger-ink);
+    }
 
-  .briar-recessed:where(:disabled, [data-disabled]) {
-    color: var(--briar-ink-3);
-    background: none;
-    border-color: var(--briar-edge);
-    box-shadow: none;
+    &:where(:disabled, [data-disabled], :has(> .briar-input:disabled)) {
+      color: var(--briar-ink-3);
+      background: none;
+      border-color: var(--briar-edge);
+      box-shadow: none;
+    }
   }
 
   /* ── Floating: I am temporary ────────────────────────────────────────── */
@@ -238,8 +293,8 @@
     box-sizing: border-box;
     color: var(--briar-ink);
     /* The surface runs under its hairline. An edge laid over whatever is behind the
-       popup would show it through: a select's trigger as a dark tick, or nothing at
-       all over a dimmed page. */
+       popup would show it through: a select's trigger as a dark tick, or nothing at all
+       over a dimmed page. */
     background-color: var(--briar-float);
     border: 1px solid var(--briar-float-edge);
     box-shadow: var(--briar-shadow-popup);
@@ -258,17 +313,16 @@
       border-color: ButtonBorder;
     }
 
-    .briar-raised:where(:disabled, [data-disabled]),
-    .briar-recessed:where(:disabled, [data-disabled]) {
-      color: GrayText;
-      border-color: GrayText;
+    .briar-raised,
+    .briar-recessed {
+      &:where(:disabled, [data-disabled], :has(> .briar-input:disabled)) {
+        color: GrayText;
+        border-color: GrayText;
+      }
     }
 
     /* On, open, checked, and the one default action: the system's own selection. */
-    .briar-raised:where([data-pressed], [data-popup-open], [data-variant='primary']):where(
-        :not(:disabled, [data-disabled])
-      ),
-    .briar-fill {
+    .briar-raised:where([data-pressed], [data-variant='primary'], [data-popup-open]:not(.briar-tooltip-trigger), .briar-tooltip-trigger[aria-expanded='true']):where(:not(:disabled, [data-disabled])) {
       background-color: Highlight;
       color: HighlightText;
       box-shadow: none;

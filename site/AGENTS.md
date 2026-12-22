@@ -24,7 +24,8 @@ Run from the repository root. Bun is the package manager and script runner; do n
 | `bun run --cwd packages/briar stability` | Fails if a state rule in the stylesheet could change layout |
 | `bun run --cwd packages/briar contrast` | Fails if text falls under 4.5:1 or an identifying edge under 3:1, in either scheme, as shipped or with more contrast asked for |
 | `bun run lint` | Both of the above |
-| `bun run check` | Typecheck, both lints, then the build |
+| `bun run test` | Every bug there has been and every promise the docs make, in a headless Chrome. The site's tests read the last build |
+| `bun run check` | Typecheck, both lints, the build, then the tests |
 | `bun run --cwd site links [address]` | Against a running site: follows every link from the sitemap and fails on a dead one or a missing heading. Defaults to port 3000 |
 | `bun run --cwd site brand` | Rewrites the tab icon, `favicon.ico`, the home-screen icons and `public/brand` from `content/brand.ts` |
 
@@ -40,10 +41,28 @@ incremental cache is stale. Delete `site/tsconfig.tsbuildinfo` and run it again.
   (`lib/markdown.ts`, `app/md/[...route]`, and a rewrite in `next.config.ts`), and goes into `/llms-full.txt`. Write
   a new page as a `Doc`, add it to `content/docs/pages.ts` and `content/docs/index.ts`; the rail, the search, the
   footer, the sitemap, `llms.txt` and its share image follow. Text takes four marks: `` `code` ``, `**strong**`,
-  `*emphasis*` and `[a link](/somewhere)`.
+  `*emphasis*` and `[a link](/somewhere)`. The page of a component is one as well: `content/docs/component.ts` fills it
+  from `content/notes.ts` and Base UI's reference.
 - **`content/docs/pages.ts` is the only part of a page that reaches the browser.** The rail and the search are
   client components and import it through `content/navigation.ts`. The pages themselves read files. Importing
   `content/docs` from a client component fails the build with "does not support external modules (node:fs)".
+- **The styles are one file to an area** in `app/styles/`, imported by `app/globals.css`. `base.css` has the type
+  scale, the spaces and the three surfaces: the page, a tray (`--site-tray`) for a component on show, and paper
+  (`--site-code`) for code. None of them has an outline; a hairline only separates rows. The `@font-face` rules stay in
+  `globals.css`, where a test reads them.
+- **The rose** (`components/rose.tsx`, `styles/rose.css`) is the mark drawn from the raised and recessed recipes. It
+  has no image and no script, and answers every knob. A petal by itself is `<i className="disc" data-posture="Raised">`.
+- **A plate** is a drawing of one component at its real size, made of the library's own classes (`components/plates/`,
+  by slug). It is markup only, inside a link, so it holds no control, id or handler. A new component needs one, and
+  `test/plates.test.ts` says so.
+- **The knobs** (`components/finish-store.ts`) set Briar's tokens on the root element. The home page, the header's
+  Finish button and the tokens page share them. A new accent has to pass `test/claims.test.ts`.
+- **Code is coloured on the server.** `components/code-block.tsx` says of each word what kind it is, and `code.css` has
+  the colours. A long file has thousands of words: with a colour on each, the print studio's page was 1MB of HTML.
+- **The header is only buttons** (`components/header-tools.tsx`). The search, the finish popup and the menu are fetched
+  when someone reaches for their button. Import one of them anywhere else, and every page carries it again.
+- **The search** (`lib/search.ts`) looks at names first, then at the other names people use for a thing (`also` in
+  `content/navigation.ts`), then at the sentence about it. `test/search.test.ts` has what people ask for.
 - **The API reference is Base UI's own**, read at build time from `docs/react/components/*.md` inside the installed
   `@base-ui/react` (`content/api.ts`). Nothing is copied into the repository, so it cannot describe another release.
 - **The site's address** is `https://briar.vercel.app`, the `home` constant in `content/site.ts`. A production
@@ -67,20 +86,29 @@ incremental cache is stale. Delete `site/tsconfig.tsbuildinfo` and run it again.
   ring on Switch and on Tabs.Panel.
 - **Derived tokens are declared on every Briar part** (`[class*='briar-']` in `tokens.css`), so a knob set on a
   subtree works. A new derived token goes in that block, not in `:root` alone.
+- **A character outside the small Allo file costs a page the big one**, 448KB. `assets/fonts/README.md` has the list
+  of what is in it. A test names the page.
 - **The site stands on `--briar-page`.** A surface of another colour that holds controls sets
-  `--briar-focus-gap` to its own colour, or focus rings show a band of the page colour.
+  `--briar-focus-gap` to its own colour, or focus rings show a band of the page colour. A tray also needs darker inks:
+  add a new kind of tray to the rule for them in `base.css`.
+- **Next does not move the focus to a page it opens.** `components/arrival.tsx` does. A dialog that leads to a page has
+  to call its `arrive()` as well, from `finalFocus`, or the focus goes back to the button.
+- **A link that looks like a button is not a `Button`.** Base UI would announce it as one. Use `LinkButton`.
+- **The page's colour is painted by `.root`, and the colour of `html` shows only round it:** in the gutter that a
+  scrollbar leaves when a dialog opens, which `base.css` dims with the page. The browser paints nothing there but the
+  colour of the root element. Headless Chrome shows it if it is started without `--hide-scrollbars`.
 
 ### Checking the look
 
 - Emulated media does not carry from one browser call to the next. Set viewport, scheme, reduced motion and
   forced colours in the same call that reads or captures.
-- There is no touch device here. The rules under `@media (pointer: coarse)` can be applied in a desktop browser by
-  copying them out of the style sheets into an unconditional `<style>`, which is enough to measure hit areas.
-- `/lab` and `/lab/more` put most components on one page each. They are for testing and are not linked.
+- `packages/briar/test/page.ts` opens the library, or any address, in a headless Chrome with touch, forced colours,
+  more contrast or reduced motion emulated, and reads its pixels. Use it to measure instead of judging by eye.
+- A new bug gets a test in `packages/briar/test` or `site/test` that fails with the bug put back. `holds()` checks both.
+- `/lab` puts most components on one page. It is for testing and is not linked.
 - In `next` 16 an `error.tsx` is handed `retry`, not `reset`.
-- When no browser can be driven, Quick Look will draw a saved page with WebKit: fetch the HTML, inline the
-  stylesheets and the font as data, strip the scripts, and run `qlmanage -t -s 1600 -o . page.html`. It shows the
-  server's markup at one width, with no scripts, and its shadows come out heavier than a browser's. It is a check
-  on layout and colour, and the only one so far made in WebKit.
-- Files retired from the site are kept in `.snapshots/retired/`, and the tree as it was before the studio pass is
+- `new Bun.WebView({ backend: 'webkit' })` is the engine of Safari. It cannot emulate media or touch: set
+  `color-scheme` for dark, and rewrite the media queries of the stylesheet for the rest. The tests have been run
+  that way once, from a copy of `page.ts`. Do it again after a change to the fonts: Safari picks them differently.
+- Files retired from the site are kept in `.snapshots/retired/`, which is not committed, and the tree as it was before the studio pass is
   in `.snapshots/` and at the git ref `refs/briar/snapshots/20261121-pre-design-pass`.

@@ -13,15 +13,16 @@ const papers = [
   { value: 'ivory', label: 'Ivory', paper: '#f3efdf', ink: '#373526' },
 ];
 
-// Reuse one closed polar curve at different angles and scales for the engraving.
+/** One closed curve about the middle of the sheet. The engraving is forty of it, each smaller and turned. */
 function contour(petals: number) {
   const samples = petals * 40;
   return (
     Array.from({ length: samples }, (_, i) => {
-      const angle = (2 * Math.PI * i) / samples;
-      const radius = 181 + 29 * Math.cos(petals * angle);
-      const x = 256 + radius * Math.cos(angle);
-      const y = 256 + radius * Math.sin(angle);
+      const turn = (2 * Math.PI * i) / samples;
+      const radius = 181 + 29 * Math.cos(petals * turn);
+      // From the top and clockwise: a petal that points up leaves both sides the same.
+      const x = 256 + radius * Math.sin(turn);
+      const y = 256 - radius * Math.cos(turn);
       return `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`;
     }).join(' ') + ' Z'
   );
@@ -31,31 +32,30 @@ export default function Rosette() {
   const [petals, setPetals] = useState(9);
   const [paper, setPaper] = useState(papers[0]);
   const [status, setStatus] = useState('');
-  const proof = useRef<SVGSVGElement>(null);
-  const contourId = useId();
-  const path = contour(petals);
+  const print = useRef<SVGSVGElement>(null);
+  const curve = useId();
+  const paperLabel = useId();
 
   function exportPrint() {
-    if (!proof.current) return;
-    const svg = new XMLSerializer().serializeToString(proof.current);
+    if (!print.current) return;
+    const name = `rosette-${paper.value}-${petals}.svg`;
+    const svg = new XMLSerializer().serializeToString(print.current);
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `rosette-${paper.value}-${petals}.svg`;
+    link.download = name;
     link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus('Download started');
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    setStatus(`Download started: ${name}`);
   }
 
   return (
     <section className={styles.press} aria-label="Rosette press">
-      <div className={styles.titlebar}>
-        <h2>Rosette press</h2>
-        <span>512 × 512 SVG</span>
-      </div>
-      <div className={styles.stage} style={{ backgroundColor: paper.paper, color: paper.ink }}>
+      <div className={styles.wall}>
+        {/* What hangs on the wall is the file that is exported. */}
         <svg
-          ref={proof}
+          ref={print}
+          className={styles.sheet}
           xmlns="http://www.w3.org/2000/svg"
           width="512"
           height="512"
@@ -63,28 +63,28 @@ export default function Rosette() {
           role="img"
           aria-label={`${petals}-petal rosette on ${paper.label} paper`}
         >
-          <title>{`${petals}-petal rosette · ${paper.label}`}</title>
           <rect width="512" height="512" fill={paper.paper} />
           <defs>
-            <path id={contourId} d={path} />
+            <path id={curve} d={contour(petals)} />
           </defs>
           <g fill="none" stroke={paper.ink} strokeWidth="1.45">
             {Array.from({ length: 40 }, (_, index) => {
               const t = index / 39;
-              const scale = 1 - t * 0.7;
               return (
                 <use
                   key={index}
-                  href={`#${contourId}`}
-                  transform={`translate(256 256) rotate(${(t * 198) / petals}) scale(${scale}) translate(-256 -256)`}
+                  href={`#${curve}`}
+                  transform={`translate(256 256) rotate(${(t * 198) / petals}) scale(${1 - t * 0.7}) translate(-256 -256)`}
                 />
               );
             })}
           </g>
         </svg>
       </div>
+
       <div className={styles.tools}>
         <Slider.Root
+          className={styles.petals}
           min={3}
           max={12}
           value={petals}
@@ -102,21 +102,25 @@ export default function Rosette() {
             </Slider.Track>
           </Slider.Control>
         </Slider.Root>
-        <div className={styles.paper}>
-          <span aria-hidden="true">Paper</span>
+        <div className={styles.choice}>
+          <span id={paperLabel}>Paper</span>
           <Select.Root
             items={papers}
             value={paper.value}
             onValueChange={(value) => {
-              const selected = papers.find((item) => item.value === value);
-              if (selected) {
-                setPaper(selected);
-                setStatus('');
-              }
+              setPaper(papers.find((item) => item.value === value) ?? paper);
+              setStatus('');
             }}
           >
-            <Select.Trigger aria-label={`Paper, ${paper.label}`}>
-              <Select.Value />
+            <Select.Trigger aria-labelledby={paperLabel}>
+              <Select.Value>
+                {() => (
+                  <span className={styles.paper}>
+                    <i style={{ backgroundColor: paper.paper }} />
+                    {paper.label}
+                  </span>
+                )}
+              </Select.Value>
               <Select.Icon />
             </Select.Trigger>
             <Select.Portal>
@@ -125,7 +129,12 @@ export default function Rosette() {
                   {papers.map((item) => (
                     <Select.Item key={item.value} value={item.value}>
                       <Select.ItemIndicator />
-                      <Select.ItemText>{item.label}</Select.ItemText>
+                      <Select.ItemText>
+                        <span className={styles.paper}>
+                          <i style={{ backgroundColor: item.paper }} />
+                          {item.label}
+                        </span>
+                      </Select.ItemText>
                     </Select.Item>
                   ))}
                 </Select.Popup>
@@ -133,8 +142,8 @@ export default function Rosette() {
             </Select.Portal>
           </Select.Root>
         </div>
-        <Button onClick={exportPrint} className={styles.export}>
-          Export SVG <span aria-hidden="true">↓</span>
+        <Button variant="primary" onClick={exportPrint}>
+          Export SVG
         </Button>
       </div>
       <p role="status" className={styles.status}>

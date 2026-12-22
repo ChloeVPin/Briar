@@ -1,20 +1,31 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import Link from 'next/link';
 import { CodeBlock } from '@/components/code-block';
-import { Finish } from '@/components/finish';
 import { JsonLd } from '@/components/json-ld';
-import { components } from '@/content/components';
+import { LinkButton } from '@/components/link-button';
+import { Knobs, PrintStudio } from '@/components/live';
+import { Plate } from '@/components/plate';
+import { Rose } from '@/components/rose';
+import { components, getComponent } from '@/content/components';
 import { absolute, site } from '@/content/site';
-import { PrintStudio } from '@/recipes/print-studio/print-studio';
 
-/** The four things a part can say, in the words of the design notes. */
+/** The four things a part can say, in the words of the design notes, from the lowest to the highest. */
 const postures = [
-  { name: 'Raised', says: 'Press me.' },
   { name: 'Recessed', says: 'Fill me.' },
-  { name: 'Floating', says: 'I am temporary.' },
   { name: 'Flush', says: 'I am the page.' },
+  { name: 'Raised', says: 'Press me.' },
+  { name: 'Floating', says: 'I am temporary.' },
 ] as const;
+
+/** The dozen that show the most between them. */
+const shown = ['button', 'select', 'slider', 'context-menu', 'dialog', 'switch', 'menubar', 'tabs', 'number-field', 'combobox', 'preview-card', 'toast'];
+
+/** All that a page needs. */
+const usage = `import '${site.package}/styles.css';
+import { Button } from '${site.package}/button';
+
+export default function Page() {
+  return <Button variant="primary">Publish</Button>;
+}`;
 
 export const metadata = { alternates: { canonical: '/' } };
 
@@ -28,6 +39,7 @@ const about = {
       name: site.name,
       description: site.description,
       url: absolute('/'),
+      codeRepository: site.repository,
       programmingLanguage: ['TypeScript', 'CSS'],
       runtimePlatform: 'React',
       author: { '@type': 'Person', name: site.author.handle, url: site.author.url },
@@ -37,89 +49,112 @@ const about = {
   ],
 };
 
-export default async function Home() {
-  const source = await readFile(path.join(process.cwd(), 'recipes/print-studio/print-studio.tsx'), 'utf8');
-  // The studio's own import lines, so this list cannot drift from the file it describes.
-  const imports = source
-    .split('\n')
-    .filter((line) => line.startsWith('import ') && line.includes('@briar-ui/react'))
-    .join('\n');
-
+export default function Home() {
   return (
-    <main id="content" tabIndex={-1} className="home wrap">
+    <main id="content" tabIndex={-1} className="home">
       <JsonLd data={about} />
-      <header className="intro">
-        <h1>Base UI, lightly finished.</h1>
-        <p>
-          The {components.length} components of Base UI {site.baseUi}, with their parts and props, drawn by one
-          stylesheet: raised to press, recessed to fill, floating when temporary.
-        </p>
+
+      <header className="wrap hero">
+        <div className="hero-text">
+          <h1>
+            Base UI,
+            <br />
+            lightly finished.
+          </h1>
+          <p>
+            A React component library: the {components.length} components of <a href="https://base-ui.com">Base UI</a>,
+            with the parts and props you already know, drawn by one stylesheet.
+          </p>
+          <div className="actions">
+            <LinkButton primary href="/docs/quick-start">
+              Quick start
+            </LinkButton>
+            <LinkButton href="/docs/components">Components</LinkButton>
+          </div>
+        </div>
+        <div className="hero-rose">
+          <Rose />
+          <div className="hero-knobs briar-floating" role="group" aria-label="The finish of this page">
+            <Knobs />
+          </div>
+        </div>
       </header>
 
-      <PrintStudio sourceHref="/docs/print-studio#source" />
-
-      <section className="band" aria-labelledby="finish">
-        <div className="band-head">
-          <h2 id="finish">The finish is two numbers</h2>
+      <section className="wrap section" aria-labelledby="components">
+        <div className="section-head">
+          <h2 id="components">All of Base UI {site.baseUi}</h2>
           <p>
-            Relief is how strongly light reinforces each part. At zero Briar is flat, and every edge, fill and state is
-            still there. Radius is one control’s corner; every other corner is worked out from it.
-          </p>
-          <p>
-            Both are set on this page as you move them. <Link href="/docs/tokens">All the tokens</Link>
+            Same parts, same props, same behaviour. Here are twelve.{' '}
+            <Link href="/docs/components">All {components.length} components</Link>
           </p>
         </div>
-        <Finish />
+        <ul className="plates">
+          {shown.map((slug) => (
+            <li key={slug}>
+              <Plate component={getComponent(slug)!} />
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="band" aria-labelledby="source">
-        <div className="band-head">
-          <h2 id="source">Read it, then run it</h2>
-          <p>
-            The studio is one component and one CSS module. The module places things and sizes the film strip. Every
-            face, edge, focus ring and pressed state comes from these imports.
-          </p>
-          <p>Briar is a pre-release and is not on npm. It runs from this repository with two commands.</p>
-          <p>
-            <Link href="/docs/print-studio#source">Both files</Link> · <Link href="/docs/quick-start">Quick start</Link>
-          </p>
+      <section className="wrap section" aria-labelledby="studio">
+        <div className="section-head">
+          <h2 id="studio">A whole app in two files</h2>
+          <p>Every control in it is Briar’s. The files place them and draw the print.</p>
         </div>
-        <div className="source-pair">
-          <CodeBlock code={`import '@briar-ui/react/styles.css';\n\n${imports}`} />
-          <CodeBlock lang="bash" code={'bun install\nbun run dev'} />
-        </div>
+        <PrintStudio sourceHref="/docs/print-studio#source" />
       </section>
 
-      <section className="band" aria-labelledby="components">
-        <div className="band-head">
-          <h2 id="components">{components.length} components, four postures</h2>
+      <section className="wrap section" aria-labelledby="postures">
+        <div className="section-head">
+          <h2 id="postures">Four postures</h2>
           <p>
-            Every part is raised, recessed, floating or flush, and a state is a move from one to another. Each component
-            is listed under what its main part says.
-          </p>
-          <p>
-            <Link href="/docs/components">One row each, with a filter</Link> ·{' '}
-            <Link href="/docs/postures">The four postures</Link> · <Link href="/docs/principles">Why it looks like this</Link>
+            A part is recessed, flush, raised or floating, and most states are a move from one to another.{' '}
+            <Link href="/docs/postures">How postures work</Link>
           </p>
         </div>
         <div className="postures">
           {postures.map((posture) => (
-            <section key={posture.name} aria-labelledby={`posture-${posture.name}`}>
-              <h3 id={`posture-${posture.name}`}>{posture.name}</h3>
-              <p>{posture.says}</p>
-              <ul>
-                {components
-                  .filter((component) => component.posture === posture.name)
-                  .map((component) => (
-                    <li key={component.slug}>
-                      <Link href={`/docs/components/${component.slug}`} prefetch={false}>
-                        {component.name}
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
-            </section>
+            <div key={posture.name} className="posture-kind">
+              <i className="disc" data-posture={posture.name} aria-hidden="true" />
+              <div>
+                <h3>{posture.name}</h3>
+                <p>{posture.says}</p>
+                <p className="posture-parts">
+                  {components
+                    .filter((component) => component.posture === posture.name)
+                    .map((component, index) => (
+                      <span key={component.slug}>
+                        {index ? ', ' : ''}
+                        <Link href={`/docs/components/${component.slug}`} prefetch={false}>
+                          {component.name}
+                        </Link>
+                      </span>
+                    ))}
+                </p>
+              </div>
+            </div>
           ))}
+        </div>
+      </section>
+
+      <section className="wrap section start" aria-labelledby="start">
+        <div>
+          <h2 id="start">Start</h2>
+          <p>
+            If you know Base UI, you know Briar: change the package name and import one stylesheet. It is a pre-release
+            and is not on npm yet, so for now it runs from <a href={site.repository}>its repository</a>.
+          </p>
+          <div className="actions">
+            <LinkButton primary href="/docs/quick-start">
+              Quick start
+            </LinkButton>
+            <LinkButton href="/docs/principles">Principles</LinkButton>
+          </div>
+        </div>
+        <div>
+          <CodeBlock lang="bash" code={`git clone ${site.repository}\ncd Briar\nbun install\nbun run dev`} />
+          <CodeBlock code={usage} />
         </div>
       </section>
     </main>

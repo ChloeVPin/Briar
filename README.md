@@ -16,16 +16,16 @@ bun run dev
 | Path | What |
 | --- | --- |
 | `packages/briar` | The library (`@briar-ui/react`, provisional name) |
-| `site` | The documentation site, built from the library. Its home page is a working print studio |
+| `site` | The documentation site, built from the library |
 | `design` | The reasoning: brief, research, principles, system, motion, decisions |
 
 ## Checks
 
 ```sh
-bun run check   # typecheck, stability lint, contrast lint, then build
+bun run check   # typecheck, both lints, the build, then the tests
 ```
 
-The root, `packages/briar`, and `site` each define more scripts in their `package.json`. The two lints fail on layout-shifting state rules and on text under 4.5:1 contrast.
+The root, `packages/briar`, and `site` each define more scripts in their `package.json`. The two lints fail on layout-shifting state rules and on text under 4.5:1 contrast. The tests need Chrome, and skip what they cannot run without it.
 
 ## Deploy
 

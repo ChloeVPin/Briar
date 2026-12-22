@@ -2,35 +2,32 @@
 
 import { ScrollArea } from '@briar-ui/react/scroll-area';
 
-const lines = [
-  'Light comes from straight above the screen.',
-  'A raised part says press me.',
-  'A recessed part says fill me.',
-  'A floating part says I am temporary.',
-  'Everything else is the page.',
-  'State is a change of posture.',
-  'Nothing shifts when you point at it.',
-  'What is used constantly appears at once.',
-  'What interrupts may make an entrance.',
-  'Leave faster than you came.',
+const index = [
+  'Heather, 28',
+  'Hedgehogs, 14',
+  'Lapwing, 31',
+  'Larch, 30',
+  'Lichen, 14–17',
+  'Limestone, 13, 22',
+  'Merlin, 31, 50',
+  'Moss, 16, 26',
+  'Oxbow lakes, 22',
 ];
 
 export default function ScrollAreaDemo() {
   return (
     <ScrollArea.Root
       style={{
-        inlineSize: '16rem',
-        blockSize: '8rem',
+        width: '14rem',
+        height: '8.75rem',
         border: '1px solid var(--briar-edge)',
         borderRadius: 'var(--briar-radius)',
       }}
     >
-      <ScrollArea.Viewport>
-        <ScrollArea.Content
-          style={{ padding: '0.5rem 0.75rem', fontSize: 'var(--briar-font)', lineHeight: '1.5rem' }}
-        >
-          {lines.map((line) => (
-            <div key={line}>{line}</div>
+      <ScrollArea.Viewport role="region" aria-label="Index">
+        <ScrollArea.Content style={{ padding: '8px 12px', lineHeight: '24px' }}>
+          {index.map((entry) => (
+            <div key={entry}>{entry}</div>
           ))}
         </ScrollArea.Content>
       </ScrollArea.Viewport>

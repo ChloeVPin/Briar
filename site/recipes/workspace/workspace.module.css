@@ -1,136 +1,149 @@
-.card {
-  /* The gap inside a focus ring is the colour of the card the control sits on. */
-  --briar-focus-gap: var(--briar-raised);
-  padding: 1.35rem;
-  min-width: 0;
-  border: 1px solid var(--briar-edge);
-  border-radius: 13px;
-  background: var(--briar-raised);
-  color: var(--briar-ink);
-}
-.card h2 {
-  margin: 0;
-  font-size: 1.04rem;
-  font-weight: 580;
-  letter-spacing: -0.022em;
-  line-height: 1.45;
-}
-.card .subtitle {
-  margin: 0.15rem 0 0;
-  font-size: 0.86rem;
-  line-height: 1.5;
-  color: var(--briar-ink-2);
-}
-.card ul.members {
+/*
+ * Two small panels. Each is a floating surface from Briar, so its colour, edge and shadow
+ * are the ones a dialog has. This file only places what is on it.
+ */
+.panel {
   display: grid;
-  gap: 0;
-  list-style: none;
-  margin: 0.85rem 0 1rem;
-  padding: 0;
-}
-.members li {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 3.25rem;
-}
-.avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.15rem;
-  height: 2.15rem;
-  border-radius: 50%;
-  background: #e2e9de;
-  color: #34503c;
-  font-size: 0.75rem;
-  font-weight: 580;
-}
-.avatar[data-tone='1'] {
-  background: #eee1d5;
-  color: #694631;
-}
-.avatar[data-tone='2'] {
-  background: #e7e3ee;
-  color: #534361;
-}
-.identity {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-  margin-inline-end: auto;
-}
-.identity strong,
-.identity small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.identity strong {
-  font-size: 0.875rem;
-  font-weight: 540;
-}
-.identity small,
-.owner,
-.feedback {
-  color: var(--briar-ink-2);
-  font-size: 0.77rem;
-}
-.owner {
-  padding-inline: 0.55rem;
-}
-.add {
-  padding-block-start: 0.95rem;
-  border-block-start: 1px solid var(--briar-rule);
-}
-.inputRow {
-  align-self: stretch;
-  display: flex;
-  gap: 0.45rem;
-  align-items: center;
-}
-.inputRow input {
-  flex: 1 1 0;
-  min-width: 0;
-  width: 0;
-}
-.feedback:empty {
-  margin: 0;
-}
-.feedback:not(:empty) {
-  margin: 0.8rem 0 0;
-  overflow-wrap: anywhere;
-}
-.progress {
-  margin-block: 1.15rem 0.65rem;
-}
-.progress :global(.briar-progress) {
-  width: 100%;
-}
-.checks {
-  display: grid;
-}
-.checks label {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-size: 0.875rem;
-  min-height: 2.55rem;
-}
-.checks label + label {
-  border-block-start: 1px solid var(--briar-rule);
-}
-.checks [data-complete='true'] > span:last-child {
-  color: var(--briar-ink-2);
-  text-decoration: line-through;
-  text-decoration-color: var(--briar-edge-strong);
-}
-@media (pointer: coarse) {
-  .checks label {
-    min-height: 44px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  inline-size: min(100%, 28rem);
+  padding: clamp(1rem, 4vw, 1.25rem);
+  border-radius: var(--briar-radius-dialog);
+
+  &[data-narrow] {
+    inline-size: min(100%, 22rem);
   }
 }
 
-.members :global(.briar-select-trigger) {
-  min-inline-size: 5.25rem;
+.panel .title {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+}
+
+.picture {
+  scale: 1.6;
+}
+
+/* ── Members ─────────────────────────────────────────────────────────────────── */
+
+.invite,
+.field {
+  inline-size: 100%;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  inline-size: 100%;
+}
+
+/* One line is always kept for an answer, so the list never moves when there is one. */
+.answer {
+  min-block-size: 1.1875rem;
+  color: var(--briar-ink-2);
+  line-height: 1.1875rem;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0;
+  }
+}
+
+.panel .people {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(5.25rem, max-content);
+    align-items: center;
+    gap: clamp(0.5rem, 2.5vw, 0.75rem);
+  }
+}
+
+.who {
+  display: grid;
+
+  > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    font-weight: 500;
+  }
+
+  small {
+    font-size: inherit;
+    color: var(--briar-ink-2);
+  }
+}
+
+.role {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+/* A role that cannot be changed starts where the text of the ones that can does. */
+.owner {
+  padding-inline-start: var(--briar-inset);
+  color: var(--briar-ink-2);
+}
+
+/* Where a name would have no room beside a role, the role goes under it. */
+@container (max-width: 15.99rem) {
+  .panel .people li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .role,
+  .owner {
+    grid-column: 2;
+  }
+}
+
+/* ── Checklist ───────────────────────────────────────────────────────────────── */
+
+.panel .progress {
+  inline-size: 100%;
+}
+
+.panel .checks {
+  align-items: stretch;
+  gap: 0;
+
+  label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 2.25rem;
+  }
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  p {
+    margin: 0;
+    color: var(--briar-ink-2);
+  }
+}
+
+@media (pointer: coarse) {
+  .panel .checks label {
+    min-block-size: 2.75rem;
+  }
 }

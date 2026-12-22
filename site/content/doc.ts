@@ -30,6 +30,9 @@ export interface Doc extends DocPlace {
   blocks: Block[];
 }
 
+/** A page as it is drawn. The lists it is filed in need more of it. */
+export type Page = Omit<Doc, 'hint' | 'section'>;
+
 export const h2 = (id: string, text: string): Block => ({ kind: 'h2', id, text });
 export const h3 = (text: string, id?: string): Block => ({ kind: 'h3', id, text });
 export const p = (text: string): Block => ({ kind: 'p', text });

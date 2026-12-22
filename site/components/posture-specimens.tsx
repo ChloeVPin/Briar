@@ -8,43 +8,92 @@ import { Slider } from '@briar-ui/react/slider';
 import { Switch } from '@briar-ui/react/switch';
 import { Tabs } from '@briar-ui/react/tabs';
 import { Toggle } from '@briar-ui/react/toggle';
+import { ToggleGroup } from '@briar-ui/react/toggle-group';
 import { CheckIcon } from '@briar-ui/react/icons';
 
-function Posture({ name, says, children }: { name: string; says: string; children: ReactNode }) {
+/** One of four: a picture, its name, and parts at their real size. Everything in it works. */
+function Specimen({
+  label,
+  picture,
+  name,
+  note,
+  style,
+  children,
+}: {
+  label: string;
+  picture: ReactNode;
+  name: ReactNode;
+  note: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
   return (
-    <figure className="posture">
-      <div className="posture-stage">{children}</div>
-      <figcaption>
-        <strong>{name}</strong>
-        <span>{says}</span>
-      </figcaption>
-    </figure>
+    <div className="specimen" role="group" aria-label={label} style={style}>
+      {picture}
+      <p>
+        <strong>{name}</strong> <span>{note}</span>
+      </p>
+      {children}
+    </div>
   );
 }
 
-/** The four postures, each shown by parts that take it. Everything here works. */
+function Posture({ name, height, children }: { name: string; height: string; children: ReactNode }) {
+  return (
+    <Specimen
+      label={name}
+      picture={<i className="disc" data-posture={name} aria-hidden="true" />}
+      name={name}
+      note={height}
+    >
+      {children}
+    </Specimen>
+  );
+}
+
+/** The four postures from the lowest to the highest, each as a petal and as parts that take it. */
 export function PostureBoard() {
   return (
-    <div className="posture-board">
-      <Posture name="Raised" says="Press me.">
-        <Button>Cancel</Button>
-        <Button variant="primary">Save</Button>
-        <Toggle defaultPressed aria-label="Bold">
-          <strong>B</strong>
-        </Toggle>
+    <div className="tray posture-board">
+      <Posture name="Recessed" height="Below the page">
+        <Input aria-label="Name" placeholder="Name" />
+        <label className="specimen-row">
+          <Checkbox.Root>
+            <Checkbox.Indicator />
+          </Checkbox.Root>
+          Remember me
+        </label>
+        <label className="specimen-row">
+          <Switch.Root>
+            <Switch.Thumb />
+          </Switch.Root>
+          Notify me
+        </label>
       </Posture>
-      <Posture name="Recessed" says="Fill me.">
-        <Input aria-label="Name" placeholder="Name" style={{ inlineSize: '8rem' }} />
-        <Checkbox.Root aria-label="Remember">
-          <Checkbox.Indicator />
-        </Checkbox.Root>
-        <Switch.Root aria-label="Notify">
-          <Switch.Thumb />
-        </Switch.Root>
+      <Posture name="Flush" height="Level with the page">
+        <Tabs.Root defaultValue="notes">
+          <Tabs.List>
+            <Tabs.Tab value="notes">Notes</Tabs.Tab>
+            <Tabs.Tab value="files">Files</Tabs.Tab>
+            <Tabs.Indicator />
+          </Tabs.List>
+          <Tabs.Panel value="notes">Proofs are due on Friday.</Tabs.Panel>
+          <Tabs.Panel value="files">Three proofs and a cover.</Tabs.Panel>
+        </Tabs.Root>
       </Posture>
-      <Posture name="Floating" says="I am temporary.">
+      <Posture name="Raised" height="On the page">
+        <div className="specimen-row">
+          <Button>Cancel</Button>
+          <Button variant="primary">Save</Button>
+        </div>
+        <ToggleGroup defaultValue={['bold']} multiple aria-label="Style">
+          <Toggle value="bold">Bold</Toggle>
+          <Toggle value="italic">Italic</Toggle>
+        </ToggleGroup>
+      </Posture>
+      <Posture name="Floating" height="Above the page">
         {/* A menu, held open as a drawing: the same classes a real one carries. */}
-        <div className="briar-floating posture-float" role="img" aria-label="A menu with three rows">
+        <div className="briar-floating specimen-menu" role="img" aria-label="A menu with three rows">
           <div className="briar-item" data-highlighted="">
             Rename
           </div>
@@ -52,59 +101,56 @@ export function PostureBoard() {
           <div className="briar-item">Move to…</div>
         </div>
       </Posture>
-      <Posture name="Flush" says="I am the page.">
-        <Tabs.Root defaultValue="one">
-          <Tabs.List>
-            <Tabs.Tab value="one">General</Tabs.Tab>
-            <Tabs.Tab value="two">Members</Tabs.Tab>
-            <Tabs.Indicator />
-          </Tabs.List>
-        </Tabs.Root>
-      </Posture>
     </div>
   );
 }
 
-const steps = [0, 0.2, 0.5, 1];
+const steps = [
+  [0, 'Flat'],
+  [0.2, 'The default'],
+  [0.5, 'Half'],
+  [1, 'Full'],
+] as const;
 
-/** The same five parts at four strengths of relief, each set on its own cell. */
-export function ReliefScale() {
+/** The same rose and the same parts at four strengths of relief, each set on its own column. */
+export function ReliefScale({ rose }: { rose: ReactNode }) {
   return (
-    <div className="relief-scale">
-      {steps.map((relief) => (
-        <figure key={relief} style={{ '--briar-relief': relief } as CSSProperties}>
-          <div className="relief-stage">
-            <Button>
-              <CheckIcon />
-              Done
-            </Button>
-            <Button variant="primary">Save</Button>
-            <Input aria-label={`A field at relief ${relief}`} defaultValue="Briar" />
-            <span className="relief-row">
-              <Checkbox.Root defaultChecked aria-label={`A checked box at relief ${relief}`}>
-                <Checkbox.Indicator />
-              </Checkbox.Root>
-              <Checkbox.Root aria-label={`An empty box at relief ${relief}`}>
-                <Checkbox.Indicator />
-              </Checkbox.Root>
-              <Switch.Root defaultChecked aria-label={`A switch at relief ${relief}`}>
-                <Switch.Thumb />
-              </Switch.Root>
-            </span>
-            <Slider.Root defaultValue={60} aria-label={`A slider at relief ${relief}`}>
-              <Slider.Control>
-                <Slider.Track>
-                  <Slider.Indicator />
-                  <Slider.Thumb />
-                </Slider.Track>
-              </Slider.Control>
-            </Slider.Root>
+    <div className="tray relief-scale">
+      {steps.map(([relief, note]) => (
+        <Specimen
+          key={relief}
+          label={`Relief ${relief}`}
+          picture={rose}
+          name={relief}
+          note={note}
+          style={{ '--briar-relief': relief } as CSSProperties}
+        >
+          <Button>
+            <CheckIcon />
+            Done
+          </Button>
+          <Button variant="primary">Save</Button>
+          <Input aria-label="Name" defaultValue="Briar" />
+          <div className="specimen-row">
+            <Checkbox.Root defaultChecked aria-label="First checkbox">
+              <Checkbox.Indicator />
+            </Checkbox.Root>
+            <Checkbox.Root aria-label="Second checkbox">
+              <Checkbox.Indicator />
+            </Checkbox.Root>
+            <Switch.Root defaultChecked aria-label="Switch">
+              <Switch.Thumb />
+            </Switch.Root>
           </div>
-          <figcaption>
-            <code>{relief}</code>
-            {relief === 0 ? 'Flat, and complete' : relief === 0.2 ? 'The default' : relief === 1 ? 'The strength of 2010' : ''}
-          </figcaption>
-        </figure>
+          <Slider.Root defaultValue={60}>
+            <Slider.Control>
+              <Slider.Track>
+                <Slider.Indicator />
+                <Slider.Thumb aria-label="Slider" />
+              </Slider.Track>
+            </Slider.Control>
+          </Slider.Root>
+        </Specimen>
       ))}
     </div>
   );

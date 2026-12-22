@@ -10,6 +10,7 @@ The reasoning behind Briar's look and motion. Read in order.
 | [04-system.md](04-system.md) | The material model and tokens: light, colour, type, space, shape |
 | [05-motion.md](05-motion.md) | Storyboards and timing for every kind of surface |
 | [06-decisions.md](06-decisions.md) | Decision log and open questions |
+| [07-invariants.md](07-invariants.md) | What has to stay true, how each is proved, and what the search turned up |
 | [research/](research/) | Full research notes with sources: Base UI 1.9.0, era and canon, motion and perception, icon rules, stability and internal motion, geometry, icons and font |
 
 The visual board is a canvas: <https://claude.ai/artifact/4SkZL6QiPajkBxPBjTcuVG>
@@ -33,5 +34,5 @@ The visual board is a canvas: <https://claude.ai/artifact/4SkZL6QiPajkBxPBjTcuVG
 
 | Path | What |
 | --- | --- |
-| `packages/briar` | The library: all 38 of Base UI's component entry points, with its utilities (`merge-props`, `use-render`, `direction-provider`, `csp-provider`) passed through. `scripts/generate.ts` builds the wrappers from Base UI's export list; `scripts/stability.ts` is the no-shift lint; `scripts/contrast.ts` is the contrast lint; `src/styles` is the finish |
+| `packages/briar` | The library: all 38 of Base UI's component entry points, with its utilities (`merge-props`, `use-render`, `direction-provider`, `csp-provider`) passed through. `src` has a folder of thin wrappers for each, and `src/styles` is the finish. `types` hands on Base UI's own types. `scripts/stability.ts` is the no-shift lint and `scripts/contrast.ts` the contrast lint. `test` holds every bug and every promise |
 | `site` | The documentation site, built from the library. `bun run dev` from the repository root |

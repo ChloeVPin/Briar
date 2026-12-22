@@ -40,16 +40,22 @@ This is the rule that keeps the system small. No state gets its own decoration.
 
 ### Relief is one number
 
-`--briar-relief` runs from 0 to 1 and multiplies four things, and only these four.
+`--briar-relief` runs from 0 to 1 and multiplies the shading, and only the shading.
 
 | Cue | At relief `r` |
 | --- | --- |
 | Fill gradient on raised faces | bottom is `r × 11%` darker than top |
-| Edge shading | raised: bottom edge `r × 22%` darker. Recessed: top edge `r × 25%` darker |
+| Light inside the top edge of a raised face | white at `r × 40%` |
+| Edge shading | raised: bottom edge `r × 22%` darker. Recessed, in the light scheme (H39): top edge `r × 25%` darker |
 | Contact shadow under raised parts | `0 1px 1px` black at `r × 30%` |
 | Well shadow inside recessed parts | `inset 0 1px 2px` black at `r × 25%` |
+| A filled part (primary, danger, checked) | edge `r × 35%` darker than the fill, sheen at the top white at `r × 22%` and never over 7% (H45), gradient 12% in place of 11%, light 35% in place of 40% |
+| A pressed face | `inset 0 1px 2px` black at `r × 45%` up to the default, then 3% and `r × 30%` |
+| The thumb of a slider or a switch | `0 1px 1px` black at `r × 70%` up to the default, then 8% and `r × 30%` |
 
 Borders, fills, sizes and the shadows under floating parts do **not** depend on relief.
+The one light holds in every state: the darkest edge is the bottom one of a part that
+stands up, and the top one of a part that is pressed in (H44).
 At `r = 0` Briar is a correct flat library. That is the degradation test from the brief,
 built into the token model, and it is also the answer to "what if tastes change": turn
 one number down.
@@ -79,8 +85,8 @@ All values computed from OKLCH and checked with the WCAG 2.x contrast formula.
 | `well-edge` | `#868686` | Borders of recessed parts | 3.28 on page, 3.64 on well |
 | `float-edge` | black at 14% | Hairline round floating parts | |
 | `ink` | `#161616` | Text | 16.31 on page |
-| `ink-2` | `#555555` | Secondary text | 6.72 on page |
-| `ink-3` | `#6f6f6f` | Placeholder, disabled | 4.53 on page, 5.02 on white |
+| `ink-2` | `#555555` | Secondary text, and the placeholder of a select (H45) | 6.72 on page |
+| `ink-3` | `#6f6f6f` | Placeholder in a field, disabled | 4.53 on page, 5.02 on white |
 | `accent` | `#156cdd` | Selection, checked, primary, focus | white on it: 4.98. As a ring on the page: 4.48 |
 | `accent-ink` | `#0267c7` | Accent-coloured text and links | 5.02 on page |
 | `danger` | `#c9342b` | Destructive actions, invalid | white on it: 5.24. On page: 4.72 |
@@ -110,7 +116,7 @@ so posture survives without any shadow. The lip of a well is not darkened there 
 darker is closer to the surface round it, and the edge is what identifies a field. Shadows under floating parts need roughly four
 times the opacity to register (45% against 10%).
 
-### Checked on every build
+### Checked by a lint
 
 `bun run --cwd packages/briar contrast` reads `tokens.css` and works out every pair above
 with the WCAG 2 formula, in both schemes, as shipped and under `prefers-contrast: more`
@@ -126,7 +132,7 @@ Under `prefers-contrast: more` seven tokens move and nothing else does (H40).
 | `edge` | `#868686` | `#707070` | 3:1 on the page. A button's edge now identifies it |
 | `edge-strong` | `#6f6f6f` | `#8c8c8c` | |
 | `well-edge` | `#666666` | `#909090` | 4.5:1 on the page, a well and a floating surface |
-| `float-edge` | black at 40% | white at 40% | |
+| `float-edge` | black at 45% | white at 40% | 3:1 on the floating surface |
 | `rule` | black at 25% | white at 25% | |
 | `ink-2` | `#3b3b3b` | `#c8c8c8` | 7:1 on every surface |
 | `ink-3` | `#525252` | `#afafaf` | 7:1 on every surface |
@@ -140,14 +146,14 @@ Decided: concentric by default, switchable (D6). Values below are H18.
 | Control, 28px | 6px | `--briar-radius`, the one knob |
 | Control, 24px and 32px | 5px, 7px | the same ratio of height, rounded to a pixel |
 | Row inside a popup, 24px | 5px | as a 24px control |
-| Checkbox, 16px | 3px | the same ratio |
+| Checkbox, 16px | 3px | the same ratio, and 5px at most: any rounder, it is taken for a radio |
 | Popup | 10px | row 5 + padding 4 + border 1 |
 | Dialog | 10px | control + 4 |
 | Switch, slider thumb, radio | half their height | |
 
 - Containers grow outward from what they hold. Outer = inner + gap, and the gap
   includes the border.
-- `--briar-concentric: 0` gives one radius on every surface.
+- `--briar-concentric: 0` gives a container the radius of what it holds.
 - A radius of 0 stays 0 everywhere: outer radii are capped at three times the inner.
 
 ## 4. Size and space
@@ -157,9 +163,10 @@ Decided: concentric by default, switchable (D6). Values below are H18.
 - Text is 13px in controls. Published systems cluster at 24 / 28 to 32 / 36 to 40 for
   control height and 13 to 14px for text (`research/motion-and-perception.md`,
   sections 7 and 10), so 28 and 13 sit at the dense end of the normal range.
-- Under `pointer: coarse` the hit area grows to at least 44px and inputs render at
-  16px, which stops iOS zooming the page on focus. The drawn control can stay small
-  if an invisible hit region is extended around it.
+- Under `pointer: coarse` the hit area grows to 44px, or as far as the next control, and
+  inputs render at 16px, which stops iOS zooming the page on focus. The drawn control
+  stays small: an invisible hit region is extended around it. A text field cannot carry
+  one, and answers as it is drawn.
 - A 4px grid for padding and gaps.
 - Popup padding 4px. Row height 24px.
 - One inset: text starts 12px from the outer edge of every control. Inside a popup

@@ -1,0 +1,147 @@
+/* ── Paper ─────────────────────────────────────────────────────────────── */
+
+/* Printed, a page of the docs is its article: no header, rail or footer, black on white,
+   and every link followed by where it goes. */
+@media print {
+  /* Also when dark was chosen here, which is written on the element itself. */
+  :root {
+    color-scheme: light !important;
+  }
+
+  html,
+  .root {
+    background: none;
+  }
+
+  .header,
+  .footer,
+  .doc-nav,
+  .toc,
+  .page-tools,
+  .pager,
+  .index-filter,
+  .code-tools,
+  .copy,
+  .rose,
+  .hero-knobs {
+    display: none;
+  }
+
+  .docs {
+    display: block;
+    padding: 0;
+  }
+
+  .code-clip:not([data-open]) pre {
+    max-block-size: none;
+    mask-image: none;
+  }
+
+  .code pre {
+    white-space: pre-wrap;
+  }
+
+  .table-scroll {
+    overflow: visible;
+    mask: none;
+  }
+
+  /* What a control is filled with says what state it is in. */
+  :is([class*='briar-'], .disc) {
+    print-color-adjust: exact;
+  }
+
+  /* macOS prints a soft shadow as a grey box. In these three a shadow is a line. */
+  :is([class*='briar-'], .disc):not(.briar-tabs-list, .briar-combobox-chip, .briar-navigation-menu-popup) {
+    box-shadow: none !important;
+  }
+
+  /* A bullet in the margin would be off the sheet. */
+  .article > :is(ul, ol):where(:not(.terms, .tray)) {
+    padding-inline-start: 1.25rem;
+  }
+
+  .article :is(h2, h3),
+  .section-head,
+  .code-bar {
+    break-after: avoid;
+  }
+
+  :is(.article :is(table, figure, .code-plain), .demo-stage, .swatch, .plates > li, .section > div) {
+    break-inside: avoid;
+  }
+
+  .article a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.875em;
+    color: var(--briar-ink-2);
+  }
+}
+
+/* ── Forced colours ────────────────────────────────────────────────────── */
+
+@media (forced-colors: active) {
+  /* A line drawn as a background would be painted over. */
+  .header::after,
+  .api-part > h3::after,
+  .source[data-open] > .code-bar::after {
+    background-color: CanvasText;
+  }
+
+  /* These are pictures of a colour or of a light. In the system's colours they would all be
+     the same one. */
+  .chip,
+  .knobs-swatch,
+  .disc[data-posture],
+  .brand-board {
+    forced-color-adjust: none;
+  }
+}
+
+/* ── More contrast ─────────────────────────────────────────────────────── */
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  /* A tray is a tint, so it is given an edge. */
+  :is(.demo, .tray, .plate-tray, .brand-cell, .source, .code-plain) {
+    border: 1px solid var(--briar-rule);
+  }
+
+  .demo > .source {
+    border-width: 1px 0 0;
+  }
+
+  .finish > pre {
+    border: 0 solid var(--briar-rule);
+    border-block-start-width: 1px;
+
+    @media (min-width: 40rem) {
+      border-block-start-width: 0;
+      border-inline-start-width: 1px;
+    }
+  }
+
+  /* A row or a link that is told apart by its tint has a line as well. */
+  .doc-links a[aria-current='page'],
+  .nav a[aria-current] {
+    text-decoration: underline;
+  }
+
+  .finder-results a[data-marked] {
+    outline-width: 2px;
+  }
+
+  .code-clip:not([data-open]) pre {
+    mask-image: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  a:where(:not([class*='briar-'])) {
+    text-decoration-color: currentColor;
+  }
+
+  /* Text goes to 7:1, and code with it. */
+  .code :is(pre, pre span) {
+    color: color-mix(in srgb, var(--_word) 70%, var(--briar-ink));
+  }
+}

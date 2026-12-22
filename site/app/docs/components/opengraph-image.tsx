@@ -7,9 +7,5 @@ export const size = ogSize;
 export const contentType = ogContentType;
 
 export default function Image() {
-  return ogImage({
-    kicker: 'Guides',
-    title: 'Components',
-    summary: `All ${components.length} entry points of Base UI ${site.baseUi}, each with a working example and its source.`,
-  });
+  return ogImage({ title: 'Components', summary: `All ${components.length} in Base UI, each with a working example.` });
 }

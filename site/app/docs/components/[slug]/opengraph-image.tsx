@@ -14,9 +14,5 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const component = getComponent((await params).slug);
   if (!component) notFound();
-  return ogImage({
-    kicker: `Component · ${component.posture}`,
-    title: component.name,
-    summary: component.summary,
-  });
+  return ogImage({ title: component.name, summary: component.summary });
 }
