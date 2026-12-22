@@ -313,6 +313,13 @@ holds('a page older than the site is loaded again when it needs a file that is g
   return (await phone.run(() => Boolean(document.querySelector('.finder')))) ? [] : ['it is loaded again, and the search still does not open'];
 });
 
+test.skipIf(!built || !chrome)('an address that is cut short, or an old one, leads to a page', async () => {
+  for (const path of ['/docs', '/docs/examples', '/examples']) {
+    const { status, url } = await fetch(origin + path);
+    expect([path, status, paths.includes(new URL(url).pathname)]).toEqual([path, 200, true]);
+  }
+});
+
 /* It is two screens down, and was fetched before anything on the screen had been. */
 holds('the photograph on the home page waits until someone is near', inHtml('src="/earth-studies/dunes.webp" alt="" loading="lazy"', 'src="/earth-studies/dunes.webp" alt=""'), async () => {
   await phone.view.resize(1280, 800);
