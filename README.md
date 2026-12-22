@@ -34,7 +34,7 @@ The root, `packages/briar`, and `site` each define more scripts in their `packag
 
 ## Deploy
 
-`npx vercel deploy --prod` from the repository root, with `site` as the Vercel root directory. Set `SITE_URL` to build canonical links for another host, and `SECURITY_CONTACT` to publish `/.well-known/security.txt`.
+A push to `main` publishes the site, and any other branch gets a preview. For a host of your own, `site` is the Vercel root directory. Set `SITE_URL` to build canonical links for another host, and `SECURITY_CONTACT` to publish `/.well-known/security.txt`.
 
 ## Credits
 

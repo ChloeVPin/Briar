@@ -75,7 +75,8 @@ incremental cache is stale. Delete `site/tsconfig.tsbuildinfo` and run it again.
 - **The site's address** is `https://briar.vercel.app`, the `home` constant in `content/site.ts`. A production
   build uses it for canonical links, the sitemap, `robots.txt`, `llms.txt` and the share images; `SITE_URL`
   overrides it, and in development it is `localhost`.
-- **Deploying:** the Vercel project is `briar`, root directory `site`. `npx vercel deploy --prod` from the
+- **Deploying:** the Vercel project is `briar`, root directory `site`. It is connected to GitHub: a push to
+  `main` publishes the site, and any other branch gets a preview. By hand it is `npx vercel deploy --prod` from the
   repository root. `.vercelignore` keeps `design/`, `showcase/` and the snapshots out of the upload.
 - **`/.well-known/security.txt`** answers 404 until `SECURITY_CONTACT` is set at build time.
 - **Share images** are drawn by `lib/og.tsx` with the static Allo instances in `assets/fonts` (see its README).

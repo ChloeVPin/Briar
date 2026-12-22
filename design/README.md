@@ -13,16 +13,6 @@ The reasoning behind Briar's look and motion. Read in order.
 | [07-invariants.md](07-invariants.md) | What has to stay true, how each is proved, and what the search turned up |
 | [research/](research/) | Full research notes with sources: Base UI 1.9.0, era and canon, motion and perception, icon rules, stability and internal motion, geometry, icons and font |
 
-The visual board is a canvas: <https://claude.ai/artifact/4SkZL6QiPajkBxPBjTcuVG>
-
-| Row | Boards |
-| --- | --- |
-| Research | 10 What lasts · 09 Timing evidence |
-| Material | 01 Relief scale · 02 Three postures · 08 Component map |
-| Storyboards | 03 Press · 04 Menu · 05 Dialog |
-| Lining up | 06 Alignment |
-| Try it | 07 Live specimen (interactive, with tweaks for relief, radius, accent, dark) |
-
 ## Status vocabulary
 
 - **Finding**: something a source says. Has a link.
